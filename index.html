@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Il tavolo senza Master · Il Lume di Pietrafonda</title>
+<meta name="claude:search" content="Un'avventura di gioco di ruolo in stile D&amp;D 5e da giocare senza Master, da 1 a 4 giocatori sullo stesso dispositivo. Si scelgono o si creano gli eroi, poi l'app racconta le scene, chiede prove di abilità, gestisce combattimenti a turni con iniziativa e tira i dadi per i mostri. Tema scuro con ottone e brace, simile a un librogame interattivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#120e0b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lume">
+<style>
+/* VOICE: il tavolo del Master, quando il Master non c'è: l'app racconta e tira i dadi.
+   COLOUR and TYPE: stesso tema illustrato del Tavolo (scuro, ottone e brace), Georgia + Alegreya Sans.
+   LAYOUT: scena al centro, compagnia di eroi a lato (in alto sul telefono), vassoio dei dadi in basso. */
+:root{color-scheme:dark;--bg:#120e0b;--card:#1c1612;--card2:#231b15;--ink:#f3e7d0;--soft:#b9a888;--line:#3a2e22;--brace:#f08a4b;--ottone:#e2b860;--ok:#8fc48a;--ko:#e27a62;--sangue:#c4421f}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;background:radial-gradient(1100px 520px at 80% -5%,rgba(240,138,75,.10),transparent 70%),var(--bg);min-height:100vh;overflow-x:clip}
+h1,h2,h3{font-family:Georgia,"Alegreya SC",serif;line-height:1.1;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:clamp(16px,3vw,32px) max(4vw,14px) 120px}
+.rev{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 4px}
+.muted{color:var(--soft)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid rgba(226,184,96,.45);background:rgba(226,184,96,.10);color:var(--ottone);font-weight:700;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--ottone);background:rgba(226,184,96,.18)}
+.btn.pri{background:linear-gradient(180deg,#f6a066,#d9692e);border:0;color:#1b130d;box-shadow:0 8px 22px rgba(240,138,75,.25)}
+.btn.pri:hover{filter:brightness(1.07)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
+.btn:focus-visible,.pick:focus-visible,.scelta:focus-visible,.chip:focus-visible{outline:2px solid var(--brace);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#2a2119;color:#e6d6b6;cursor:pointer;font-size:15px}
+.chip.on{background:var(--brace);border-color:var(--brace);color:#1b130d;font-weight:700}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:999px;background:#2a2119;border:1px solid rgba(226,184,96,.25);color:#e6d6b6;white-space:nowrap}
+.tag.k{border-color:rgba(226,122,98,.5);color:#f2b4a4}
+.tag.g{border-color:rgba(143,196,138,.5);color:#bfe3bb}
+.card{background:linear-gradient(180deg,#1f1812,#16110d);border:1px solid rgba(226,184,96,.2);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+.sez{font-size:clamp(22px,2.4vw,28px);margin:28px 0 14px;display:flex;align-items:center;gap:14px;color:#f6e8cc}
+.sez::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(226,184,96,.6),transparent)}
+
+/* ---------- home ---------- */
+.home{position:relative;min-height:min(86vh,720px);border-radius:20px;overflow:hidden;display:flex;align-items:flex-end}
+.home .cov{position:absolute;inset:0;background:#1c1612 center 30%/cover no-repeat}
+.home .cov::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(18,14,11,.05),rgba(18,14,11,.25) 35%,rgba(18,14,11,.9) 70%),linear-gradient(0deg,rgba(18,14,11,.85),transparent 45%)}
+.home .hb{position:relative;margin-left:auto;width:min(540px,100%);padding:clamp(20px,4vw,40px);display:flex;flex-direction:column;gap:14px}
+.home h1{font-size:clamp(40px,5.6vw,66px);color:var(--ottone);text-shadow:0 4px 20px rgba(0,0,0,.8)}
+.home p{margin:0;color:#e9dcc2;text-shadow:0 2px 10px #000}
+.home .facts{display:flex;flex-wrap:wrap;gap:6px}
+.home .facts span{font-size:14px;background:rgba(18,14,11,.7);border:1px solid rgba(226,184,96,.25);border-radius:999px;padding:3px 10px}
+.opz{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.sw{display:flex;align-items:center;gap:10px;cursor:pointer;color:#e9dcc2;font-size:16px}
+.sw input{width:20px;height:20px;accent-color:var(--brace)}
+@media(max-width:760px){.home{min-height:auto;flex-direction:column}.home .cov{position:relative;aspect-ratio:16/10;width:100%}.home .cov::after{background:linear-gradient(0deg,#16110d,transparent 55%)}.home .hb{margin:0}}
+
+/* ---------- scelta gruppo / eroi ---------- */
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 10px;border-radius:14px;border:1px solid rgba(226,184,96,.25);background:linear-gradient(180deg,#1f1812,#16110d);cursor:pointer;text-align:center}
+.pick:hover{border-color:var(--ottone)}.pick.on{border-color:var(--brace);box-shadow:0 0 0 2px var(--brace) inset}
+.pick b{font:700 34px Georgia,serif;color:var(--ottone)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.slot{padding:16px;display:flex;flex-direction:column;gap:12px}
+.slot .who{display:flex;gap:12px;align-items:center}
+.ritr{width:64px;height:64px;border-radius:12px;background:#2a2119 center 15%/cover;flex:none;border:1px solid rgba(226,184,96,.3);display:grid;place-items:center;font:700 22px Georgia,serif;color:var(--ottone)}
+.pgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.pg{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid rgba(226,184,96,.2);background:#1c1612;cursor:pointer;text-align:left;padding:0}
+.pg:hover{border-color:var(--ottone)}.pg:disabled{opacity:.35;cursor:not-allowed}
+.pg .im{aspect-ratio:1/1;background:#2a2119 center 20%/cover}
+.pg .tx{padding:10px 12px}.pg .tx b{display:block;font-family:Georgia,serif;font-size:17px}.pg .tx span{font-size:14px;color:var(--soft)}
+.pg .tx i{display:block;font-size:13px;color:#d8c7a5;margin-top:4px}
+
+/* ---------- crea ---------- */
+.crea{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+@media(max-width:980px){.crea{grid-template-columns:minmax(0,1fr)}}
+.blk{padding:18px;margin-bottom:16px}
+.blk h3{font-size:20px;margin-bottom:10px;color:#f6e8cc}
+.inp{width:100%;font:inherit;font-size:18px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#120e0b;color:inherit}
+.inp:focus{outline:2px solid var(--brace);outline-offset:1px}
+.classi{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.cl{border:1px solid rgba(226,184,96,.2);border-radius:12px;overflow:hidden;background:#1c1612;cursor:pointer;padding:0;text-align:center}
+.cl .im{aspect-ratio:1/1;background:#2a2119 center 20%/cover}.cl span{display:block;padding:6px;font-weight:700;font-size:15px}
+.cl.on{border-color:var(--brace);box-shadow:0 0 0 2px var(--brace)}
+.carat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:600px){.carat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.ca{border:1px solid var(--line);border-radius:12px;background:#16110d;padding:8px 4px;text-align:center;cursor:pointer}
+.ca.sel{border-color:var(--brace);box-shadow:0 0 0 2px var(--brace)}
+.ca small{display:block;font-size:12px;letter-spacing:.06em;color:var(--soft)}
+.ca b{display:block;font:700 26px Georgia,serif;color:var(--ottone)}
+.ca em{font-style:normal;font-size:13px;color:#e6d6b6}
+.riep{position:sticky;top:12px;padding:18px}
+.riep .ritr{width:100%;height:auto;aspect-ratio:1/1;margin-bottom:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:15px}.kv dt{color:var(--soft)}.kv dd{margin:0}
+ul.feat{margin:8px 0 0;padding-left:18px;font-size:15px;color:#e6d6b6}ul.feat li{margin-bottom:4px}
+
+/* ---------- gioco ---------- */
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.top h1{font-size:clamp(22px,2.6vw,30px);color:var(--ottone)}
+.gioco{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+@media(max-width:980px){.gioco{grid-template-columns:minmax(0,1fr)}.gioco aside{order:-1}}
+.scena{overflow:hidden}
+.ban{height:clamp(150px,24vw,260px);background:#2a2119 center 30%/cover;position:relative}
+.ban::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#1a140f,transparent 70%)}
+.ban.vuoto{height:90px;background:radial-gradient(circle at 30% 0,rgba(240,138,75,.28),transparent 60%),radial-gradient(circle at 80% 120%,rgba(226,184,96,.15),transparent 60%),#1c1612}
+.sc{padding:clamp(18px,3vw,30px)}
+.sc h2{font-size:clamp(26px,3vw,36px);color:#f6e8cc;margin-bottom:12px}
+.testo p{margin:0 0 12px;max-width:68ch}
+.testo i{color:#efd9a8}
+.esito{border-left:4px solid var(--ottone);background:rgba(226,184,96,.08);padding:10px 14px;border-radius:0 10px 10px 0;margin:0 0 16px;max-width:68ch}
+.esito.ok{border-color:var(--ok);background:rgba(143,196,138,.08)}.esito.ko{border-color:var(--ko);background:rgba(226,122,98,.08)}
+.scelte{display:flex;flex-direction:column;gap:10px;margin-top:18px;max-width:68ch}
+.scelta{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:52px;padding:10px 16px;border-radius:12px;border:1px solid rgba(226,184,96,.35);background:rgba(226,184,96,.07);cursor:pointer;font-size:17px}
+.scelta:hover{border-color:var(--ottone);background:rgba(226,184,96,.14)}
+.scelta.fight{border-color:rgba(240,138,75,.6);background:rgba(240,138,75,.12)}
+.scelta:disabled{opacity:.45;cursor:not-allowed}
+.scelta .tag{flex:none}
+.chi{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.borsa{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+
+/* compagnia */
+aside .card{padding:14px}
+.party{display:flex;flex-direction:column;gap:10px}
+@media(max-width:980px){.nota-m{display:none}.party{flex-direction:row;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}.party .eroe{min-width:240px;scroll-snap-align:start}}
+.eroe{display:flex;gap:10px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line);background:#1a140f;cursor:pointer;text-align:left;width:100%}
+.eroe:hover{border-color:rgba(226,184,96,.5)}
+.eroe.cur{border-color:var(--brace);box-shadow:0 0 0 2px rgba(240,138,75,.5)}
+.eroe.giu{opacity:.65}.eroe.morto{opacity:.4;filter:grayscale(1)}
+.eroe.mira{border-color:var(--ok);box-shadow:0 0 0 2px rgba(143,196,138,.6);animation:pulsa 1.2s infinite}
+.eroe .ritr{width:52px;height:52px;font-size:18px}
+.eroe .inf{flex:1}.eroe .nm{font-weight:700;font-size:16px;line-height:1.2}.eroe .sub{font-size:13px;color:var(--soft)}
+.bar{height:8px;border-radius:99px;background:#2e231b;overflow:hidden;margin-top:5px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#b8361a,#f08a4b);border-radius:99px}
+.bar i.t{background:#7fb2d9;opacity:.85}
+.pfn{font-size:13px;color:#e6d6b6;display:flex;justify-content:space-between;gap:6px;margin-top:2px}
+.pips{display:flex;gap:3px;flex-wrap:wrap;margin-top:3px}
+.pip{width:9px;height:9px;border-radius:50%;border:1px solid var(--ottone)}.pip.on{background:var(--ottone)}
+
+/* combattimento */
+.campo{padding:clamp(14px,2.4vw,24px)}
+.init{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.init .tag.cur{background:var(--brace);color:#1b130d;border-color:var(--brace);font-weight:700}
+.init .tag.via{opacity:.35;text-decoration:line-through}
+.nemici{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.nem{position:relative;border:1px solid rgba(226,184,96,.2);border-radius:12px;overflow:hidden;background:#1a140f;text-align:left;padding:0;cursor:default}
+.nem .im{aspect-ratio:4/3;background:#241b14 center 25%/cover;display:grid;place-items:center}
+.nem .im svg{width:46%;opacity:.55}
+.nem .tx{padding:8px 10px}
+.nem .tx b{display:block;font-size:15px;line-height:1.2}
+.nem .tx small{color:var(--soft);font-size:13px}
+.nem.giu{opacity:.35;filter:grayscale(1)}
+.nem.cur{border-color:var(--sangue);box-shadow:0 0 0 2px var(--sangue)}
+.nem.mira{cursor:pointer;border-color:var(--brace);box-shadow:0 0 0 2px var(--brace);animation:pulsa 1.2s infinite}
+.nem.scelto{box-shadow:0 0 0 3px var(--ok);border-color:var(--ok)}
+@keyframes pulsa{50%{box-shadow:0 0 0 4px rgba(240,138,75,.25)}}
+.turno{margin-top:16px;padding:14px;border-radius:14px;border:1px solid rgba(240,138,75,.4);background:rgba(240,138,75,.06)}
+.turno h3{font-size:22px;margin-bottom:4px}
+.grp{margin-top:12px}.grp>small{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin-bottom:6px}
+.azz{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.az{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:9px 12px;border-radius:10px;border:1px solid rgba(226,184,96,.3);background:#1c1612;cursor:pointer;min-height:48px}
+.az:hover{border-color:var(--ottone)}.az b{font-size:15px}.az span{font-size:13px;color:var(--soft)}
+.az.b{border-style:dashed}.az.l{border-color:rgba(143,196,138,.5)}
+.az:disabled{opacity:.4;cursor:not-allowed}
+.clog{margin-top:14px;font-size:14px;color:#d8c7a5;max-height:170px;overflow:auto;border-top:1px solid var(--line);padding-top:8px}
+.clog div{padding:2px 0;border-bottom:1px dashed rgba(58,46,34,.6)}
+
+/* vassoio dei dadi */
+#tray{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:min(560px,calc(100% - 20px));z-index:50;background:linear-gradient(180deg,#261d16,#1a140f);border:1px solid rgba(226,184,96,.5);border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.65);padding:12px 14px;max-height:70vh;display:flex;flex-direction:column}
+#tray[hidden]{display:none}
+.tr-h{font-family:Georgia,serif;font-weight:700;color:var(--ottone);margin-bottom:6px}
+.tr-b{overflow:auto;display:flex;flex-direction:column;gap:6px}
+.tr-r{display:flex;align-items:center;gap:10px;font-size:15px}
+.tr-r.n{color:#d8c7a5;font-style:italic}
+.dado{position:relative;width:48px;height:48px;flex:none;display:grid;place-items:center}
+.dado svg{position:absolute;inset:0;width:100%;height:100%}
+.dado .dn{position:relative;font:800 18px Georgia,serif;color:#fff6e8}
+.dado.c svg polygon{fill:#2f7a3c}.dado.f svg polygon{fill:#6d1f12}
+.tr-r>span:nth-child(2){flex:1}
+.es{margin-left:auto;font-weight:700;white-space:nowrap;flex:none}.es.ok{color:var(--ok)}.es.ko{color:var(--ko)}
+.tr-f{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.tr-f:empty{display:none}
+.g20{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:6px 0}
+.g20 button{min-height:38px;border-radius:8px;border:1px solid var(--line);background:#120e0b;cursor:pointer;font-weight:700}
+.g20 button:hover{border-color:var(--brace)}
+.fis{width:100%}.fis p{margin:0 0 4px}
+
+/* finestre */
+.veil{position:fixed;inset:0;background:rgba(10,6,3,.7);display:grid;place-items:center;padding:14px;z-index:40}
+.dlg{background:#1c1612;border:1px solid rgba(226,184,96,.35);border-radius:16px;padding:22px;width:min(640px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.dlg.lg{width:min(980px,100%)}
+.dlg h2{font-size:26px;margin-bottom:8px;color:var(--ottone)}
+.dlg .x{float:right}
+.stat6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:10px 0}
+.stat6 div{text-align:center;border:1px solid var(--line);border-radius:10px;padding:6px 2px}.stat6 small{display:block;font-size:11px;color:var(--soft)}.stat6 b{font:700 20px Georgia,serif;color:var(--ottone)}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:600px){.cols2{grid-template-columns:1fr}}
+.diario div{padding:6px 0;border-bottom:1px solid var(--line)}.diario b{color:var(--ottone);font-family:Georgia,serif}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:#f3e7d0;color:#120e0b;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60}
+.toast.on{opacity:1}
+.fine{text-align:center;padding:20px 0}.fine b{color:var(--ottone)}
+.ritr,.im{position:relative;overflow:hidden}.ritr img,.im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%}
+.nem .im img{object-position:50% 25%}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="tray" hidden aria-live="polite"></div>
+<div id="toast" class="toast" role="status"></div>
+<script>
+'use strict';
+/* =========================================================
+   IL TAVOLO SENZA MASTER · motore di gioco (regole 5e semplificate, SRD 5.1)
+   ========================================================= */
+const BASE = /(^|\.)github\.io$/.test(location.hostname) ? (/\/lume\/?/.test(location.pathname) ? '../' : '') : 'https://herdomina-ita.github.io/tavolo/';
+const IMG = { classe: c => BASE + 'classi5/' + c + '.jpg', mostro: k => BASE + 'mimg/' + k + '.webp', cover: BASE + 'classi5/Copertina.jpg' };
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const rnd = n => 1 + Math.floor(Math.random() * n);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const sg = n => (n >= 0 ? '+' : '') + n;
+const LS = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+const IMP = Object.assign({fisici: false, veloce: false}, LS.get('lume.impost') || {});
+const salvaImp = () => LS.set('lume.impost', IMP);
+
+const AB = ['for', 'des', 'cos', 'int', 'sag', 'car'];
+const ABN = {for: 'Forza', des: 'Destrezza', cos: 'Costituzione', int: 'Intelligenza', sag: 'Saggezza', car: 'Carisma'};
+const ABS = {for: 'FOR', des: 'DES', cos: 'COS', int: 'INT', sag: 'SAG', car: 'CAR'};
+const SK = {'Acrobazia': 'des', 'Addestrare animali': 'sag', 'Arcano': 'int', 'Atletica': 'for', 'Furtività': 'des', 'Indagare': 'int', 'Inganno': 'car', 'Intimidire': 'car', 'Intrattenere': 'car', 'Intuizione': 'sag', 'Medicina': 'sag', 'Natura': 'int', 'Percezione': 'sag', 'Persuasione': 'car', 'Rapidità di mano': 'des', 'Religione': 'int', 'Sopravvivenza': 'sag', 'Storia': 'int'};
+const modV = v => Math.floor((v - 10) / 2);
+const PB = 2; // bonus di competenza ai livelli 1-3
+
+const SPECIE = {
+  Umano: {bon: {for: 1, des: 1, cos: 1, int: 1, sag: 1, car: 1}, d: '+1 a tutte le caratteristiche', tr: ['Versatile: +1 a tutte le caratteristiche.']},
+  Elfo: {bon: {des: 2, int: 1}, sk: ['Percezione'], d: '+2 DES, +1 INT · Percezione', tr: ['Sensi acuti: competenza in Percezione.', 'Retaggio fatato e scurovisione.']},
+  Nano: {bon: {cos: 2, sag: 1}, pf: 1, d: '+2 COS, +1 SAG · +1 PF per livello', tr: ['Robustezza nanica: +1 PF per livello.', 'Resilienza nanica: dimezzi i danni da veleno.']},
+  Halfling: {bon: {des: 2, car: 1}, d: '+2 DES, +1 CAR · Fortunato', tr: ['Fortunato: se fai 1 sul d20, ritiri il dado.', 'Coraggioso.']},
+  Mezzorco: {bon: {for: 2, cos: 1}, sk: ['Intimidire'], d: '+2 FOR, +1 COS · Tenacia', tr: ['Tenacia implacabile: una volta per riposo lungo, quando scendi a 0 PF resti a 1.', 'Attacchi selvaggi: nei critici in mischia tiri un dado di danno in più.']},
+  Tiefling: {bon: {car: 2, int: 1}, d: '+2 CAR, +1 INT · resiste al fuoco', tr: ['Resistenza infernale: dimezzi i danni da fuoco.', 'Scurovisione.']},
+  Dragonide: {bon: {for: 2, car: 1}, d: '+2 FOR, +1 CAR · Soffio di fuoco', tr: ['Soffio di fuoco: azione, fino a 3 nemici, TS Destrezza, 2d6 danni (metà se riescono). Una volta per riposo.', 'Resistenza al fuoco.']},
+  Gnomo: {bon: {int: 2, cos: 1}, d: '+2 INT, +1 COS · Astuzia', tr: ['Astuzia gnomesca: vantaggio ai TS di Intelligenza, Saggezza e Carisma.']}
+};
+
+const W = (n, d, t, a, x = {}) => Object.assign({n, d, t, a}, x);
+const CLASSI = {
+  Guerriero: {dv: 10, prio: ['for', 'cos', 'des', 'sag', 'car', 'int'], ts: ['for', 'cos'], nsk: 2, sk: ['Acrobazia', 'Addestrare animali', 'Atletica', 'Storia', 'Intuizione', 'Intimidire', 'Percezione', 'Sopravvivenza'],
+    arm: 'Cotta di maglia e scudo', ca: h => 18, armi: [W('Spada lunga', '1d8', 'tagliente', 'for', {duello: 1}), W('Giavellotto', '1d6', 'perforante', 'for', {dist: 1})], d: 'Maestro delle armi, resistente e costante.'},
+  Barbaro: {dv: 12, prio: ['for', 'cos', 'des', 'sag', 'car', 'int'], ts: ['for', 'cos'], nsk: 2, sk: ['Addestrare animali', 'Atletica', 'Intimidire', 'Natura', 'Percezione', 'Sopravvivenza'],
+    arm: 'Difesa senza armatura', ca: h => 10 + mod(h, 'des') + mod(h, 'cos'), armi: [W('Ascia bipenne', '1d12', 'tagliente', 'for'), W('Giavellotto', '1d6', 'perforante', 'for', {dist: 1})], d: 'Furia in battaglia, tantissimi punti ferita.'},
+  Ladro: {dv: 8, prio: ['des', 'cos', 'sag', 'int', 'car', 'for'], ts: ['des', 'int'], nsk: 4, sk: ['Acrobazia', 'Atletica', 'Furtività', 'Indagare', 'Inganno', 'Intimidire', 'Intrattenere', 'Intuizione', 'Percezione', 'Persuasione', 'Rapidità di mano'],
+    arm: 'Armatura di cuoio', ca: h => 11 + mod(h, 'des'), armi: [W('Stocco', '1d8', 'perforante', 'des', {fin: 1}), W('Arco corto', '1d6', 'perforante', 'des', {dist: 1})], d: 'Abile in mille prove, colpisce dove fa male.'},
+  Mago: {dv: 6, prio: ['int', 'cos', 'des', 'sag', 'car', 'for'], ts: ['int', 'sag'], nsk: 2, sk: ['Arcano', 'Storia', 'Intuizione', 'Indagare', 'Medicina', 'Religione'], cast: 'int',
+    arm: 'Armatura magica', ca: h => 13 + mod(h, 'des'), armi: [W('Bastone ferrato', '1d6', 'contundente', 'for')], d: 'Incantesimi potenti, ma fragile.'},
+  Chierico: {dv: 8, prio: ['sag', 'cos', 'for', 'des', 'car', 'int'], ts: ['sag', 'car'], nsk: 2, sk: ['Storia', 'Intuizione', 'Medicina', 'Persuasione', 'Religione'], cast: 'sag',
+    arm: 'Cotta di maglia e scudo', ca: h => 18, armi: [W('Mazza', '1d6', 'contundente', 'for')], d: 'Guaritore corazzato (Dominio della Vita).'},
+  Paladino: {dv: 10, prio: ['for', 'car', 'cos', 'sag', 'des', 'int'], ts: ['sag', 'car'], nsk: 2, sk: ['Atletica', 'Intuizione', 'Intimidire', 'Medicina', 'Persuasione', 'Religione'], cast: 'car',
+    arm: 'Cotta di maglia e scudo', ca: h => 18, armi: [W('Spada lunga', '1d8', 'tagliente', 'for', {duello: 1}), W('Giavellotto', '1d6', 'perforante', 'for', {dist: 1})], d: 'Cavaliere sacro: cura e punisce.'},
+  Ranger: {dv: 10, prio: ['des', 'sag', 'cos', 'for', 'int', 'car'], ts: ['for', 'des'], nsk: 3, sk: ['Addestrare animali', 'Atletica', 'Furtività', 'Intuizione', 'Indagare', 'Natura', 'Percezione', 'Sopravvivenza'], cast: 'sag',
+    arm: 'Cuoio borchiato', ca: h => 12 + mod(h, 'des'), armi: [W('Arco lungo', '1d8', 'perforante', 'des', {dist: 1}), W('Spada corta', '1d6', 'perforante', 'des', {fin: 1})], d: 'Arciere ed esploratore delle terre selvagge.'},
+  Bardo: {dv: 8, prio: ['car', 'des', 'cos', 'sag', 'int', 'for'], ts: ['des', 'car'], nsk: 3, sk: Object.keys(SK), cast: 'car',
+    arm: 'Armatura di cuoio', ca: h => 11 + mod(h, 'des'), armi: [W('Stocco', '1d8', 'perforante', 'des', {fin: 1})], d: 'Ispira i compagni, sa fare un po\' di tutto.'},
+  Druido: {dv: 8, prio: ['sag', 'cos', 'des', 'int', 'car', 'for'], ts: ['int', 'sag'], nsk: 2, sk: ['Arcano', 'Addestrare animali', 'Intuizione', 'Medicina', 'Natura', 'Percezione', 'Religione', 'Sopravvivenza'], cast: 'sag',
+    arm: 'Cuoio e scudo di legno', ca: h => 13 + mod(h, 'des'), armi: [W('Scimitarra', '1d6', 'tagliente', 'des', {fin: 1})], d: 'Magia della natura e forme animali.'},
+  Monaco: {dv: 8, prio: ['des', 'sag', 'cos', 'for', 'int', 'car'], ts: ['for', 'des'], nsk: 2, sk: ['Acrobazia', 'Atletica', 'Storia', 'Intuizione', 'Religione', 'Furtività'],
+    arm: 'Difesa senza armatura', ca: h => 10 + mod(h, 'des') + mod(h, 'sag'), armi: [W('Spada corta', '1d6', 'perforante', 'des', {fin: 1}), W('Colpo senz\'armi', '1d4', 'contundente', 'des', {fin: 1})], d: 'Raffiche di colpi rapidissimi.'},
+  Stregone: {dv: 6, prio: ['car', 'cos', 'des', 'sag', 'int', 'for'], ts: ['cos', 'car'], nsk: 2, sk: ['Arcano', 'Inganno', 'Intuizione', 'Intimidire', 'Persuasione', 'Religione'], cast: 'car',
+    arm: 'Scaglie draconiche', ca: h => 13 + mod(h, 'des'), armi: [W('Pugnale', '1d4', 'perforante', 'des', {fin: 1})], d: 'Magia nel sangue (discendenza draconica).'},
+  Warlock: {dv: 8, prio: ['car', 'cos', 'des', 'sag', 'int', 'for'], ts: ['sag', 'car'], nsk: 2, sk: ['Arcano', 'Inganno', 'Storia', 'Intimidire', 'Indagare', 'Natura', 'Religione'], cast: 'car',
+    arm: 'Armatura di cuoio', ca: h => 11 + mod(h, 'des'), armi: [W('Pugnale', '1d4', 'perforante', 'des', {fin: 1})], d: 'Patto con l\'Immondo: deflagrazioni occulte.'}
+};
+
+const PRIVILEGI = {
+  Guerriero: {1: ['Stile Duellare: +2 ai danni con la spada.', 'Recuperare energie (azione bonus): recuperi 1d10 + livello PF, una volta per riposo breve.'], 2: ['Azione impetuosa: una volta per riposo breve ottieni un\'azione in più nel tuo turno.'], 3: ['Critico migliorato: fai critico con 19 o 20.']},
+  Barbaro: {1: ['Ira (azione bonus, 2 volte per riposo lungo): +2 ai danni in mischia e dimezzi i danni contundenti, perforanti e taglienti fino alla fine dello scontro.', 'Difesa senza armatura: CA 10 + Destrezza + Costituzione.'], 2: ['Attacco irruento: attacchi con vantaggio, ma i nemici hanno vantaggio contro di te fino al tuo turno.', 'Percezione del pericolo: vantaggio ai TS di Destrezza.'], 3: ['Ira 3 volte per riposo lungo.', 'Frenesia: durante l\'ira puoi attaccare anche come azione bonus.']},
+  Ladro: {1: ['Attacco furtivo: +1d6 danni una volta per turno con arma accurata o a distanza, se hai vantaggio o un compagno in piedi nello scontro.', 'Maestria: competenza doppia in due abilità.'], 2: ['Azione scaltra (azione bonus): ti nascondi (Furtività CD 13); se riesci hai vantaggio al prossimo attacco.'], 3: ['Attacco furtivo 2d6.', 'Mira stabile (azione bonus): vantaggio al prossimo attacco.']},
+  Mago: {1: ['Incantesimi (Intelligenza): Dardo di fuoco, Raggio di gelo, Dardo incantato, Mani brucianti.', 'Armatura magica sempre attiva: CA 13 + Destrezza.', 'Recupero arcano: in un riposo breve recuperi uno slot.'], 2: ['3 slot di 1° livello.'], 3: ['Raggio rovente e 2 slot di 2° livello.']},
+  Chierico: {1: ['Incantesimi (Saggezza): Fiamma sacra, Cura ferite, Parola guaritrice, Dardo guida, Benedizione.', 'Discepolo della vita: le tue cure ridanno 2 + livello dello slot PF in più.'], 2: ['Incanalare divinità (una volta per riposo breve): Scacciare non morti o Preservare la vita.'], 3: ['Arma spirituale e 2 slot di 2° livello.']},
+  Paladino: {1: ['Imposizione delle mani: riserva di 5 PF per livello da donare col tocco.', 'Senso divino.'], 2: ['Stile Duellare: +2 ai danni con la spada.', 'Incantesimi (Carisma): Benedizione, Cura ferite.', 'Punizione divina: quando colpisci in mischia puoi spendere uno slot per +2d8 danni radiosi (+1d8 contro i non morti).'], 3: ['Arma sacra (una volta per riposo breve): aggiungi il Carisma ai tiri per colpire fino a fine scontro.', '3 slot di 1° livello.']},
+  Ranger: {1: ['Esploratore nato: vantaggio alle prove di Sopravvivenza.'], 2: ['Stile Tiro: +2 ai tiri per colpire a distanza.', 'Incantesimi (Saggezza): Marchio del cacciatore, Cura ferite.'], 3: ['Uccisore di colossi: una volta per turno +1d8 danni a un nemico già ferito.']},
+  Bardo: {1: ['Ispirazione bardica (azione bonus): un compagno aggiunge 1d6 al suo prossimo tiro fallito. Usi pari al Carisma.', 'Incantesimi (Carisma): Scherno crudele, Parola guaritrice, Sussurri dissonanti.'], 2: ['Factotum: +1 alle prove in cui non sei competente.', 'Canto di riposo: nei riposi brevi la compagnia recupera 1d6 PF in più.'], 3: ['Frantumare e 2 slot di 2° livello.']},
+  Druido: {1: ['Incantesimi (Saggezza): Produrre fiamma, Cura ferite, Onda tonante.'], 2: ['Forma selvatica (2 volte per riposo breve, azione bonus): diventi un lupo con 11 PF temporanei e un morso (+4, 2d4+2).'], 3: ['Raggio lunare e 2 slot di 2° livello.']},
+  Monaco: {1: ['Arti marziali: dopo aver attaccato, un colpo senz\'armi come azione bonus.', 'Difesa senza armatura: CA 10 + Destrezza + Saggezza.'], 2: ['Ki (pari al livello): Raffica di colpi (due colpi bonus) o Pazienza (Schivata come azione bonus).'], 3: ['Mano aperta: i colpi della raffica possono far cadere il nemico prono.']},
+  Stregone: {1: ['Discendenza draconica: CA 13 + Destrezza e +1 PF per livello.', 'Incantesimi (Carisma): Dardo di fuoco, Dardo incantato, Mani brucianti.'], 2: ['Punti stregoneria: con un\'azione bonus trasformi 2 punti in uno slot di 1° livello.'], 3: ['Incantesimo potenziato (1 punto): tiri i danni due volte e tieni il migliore.', 'Raggio rovente e 2 slot di 2° livello.']},
+  Warlock: {1: ['Patto con l\'Immondo: quando abbatti un nemico ottieni PF temporanei pari a Carisma + livello.', 'Incantesimi del patto (Carisma): Deflagrazione occulta, Maledizione, Braccia di Hadar. Gli slot tornano con un riposo breve.'], 2: ['Deflagrazione agonizzante: aggiungi il Carisma ai danni della Deflagrazione occulta.', '2 slot del patto.'], 3: ['Gli slot del patto diventano di 2° livello.']}
+};
+
+// incantesimi: tipo att (tiro per colpire), ts (tiro salvezza), auto, cura, bened, marchio, raggi, arma
+const INC = {
+  dardoFuoco: {n: 'Dardo di fuoco', liv: 0, tipo: 'att', d: '1d10', t: 'fuoco'},
+  raggioGelo: {n: 'Raggio di gelo', liv: 0, tipo: 'att', d: '1d8', t: 'freddo'},
+  fiammaSacra: {n: 'Fiamma sacra', liv: 0, tipo: 'ts', ts: 'des', d: '1d8', t: 'radioso'},
+  produrreFiamma: {n: 'Produrre fiamma', liv: 0, tipo: 'att', d: '1d8', t: 'fuoco'},
+  scherno: {n: 'Scherno crudele', liv: 0, tipo: 'ts', ts: 'sag', d: '1d4', t: 'psichico', eff: 'schernito'},
+  deflagrazione: {n: 'Deflagrazione occulta', liv: 0, tipo: 'att', d: '1d10', t: 'forza', agon: 1},
+  dardoIncantato: {n: 'Dardo incantato', liv: 1, tipo: 'auto', d: '1d4+1', t: 'forza'},
+  maniBrucianti: {n: 'Mani brucianti', liv: 1, tipo: 'ts', area: 3, ts: 'des', d: '3d6', t: 'fuoco', meta: 1, up: 1},
+  curaFerite: {n: 'Cura ferite', liv: 1, tipo: 'cura', d: '1d8'},
+  parolaGuaritrice: {n: 'Parola guaritrice', liv: 1, tipo: 'cura', d: '1d4', bonus: 1},
+  dardoGuida: {n: 'Dardo guida', liv: 1, tipo: 'att', d: '4d6', t: 'radioso', eff: 'guida', up: 1},
+  benedizione: {n: 'Benedizione', liv: 1, tipo: 'bened'},
+  sussurri: {n: 'Sussurri dissonanti', liv: 1, tipo: 'ts', ts: 'sag', d: '3d6', t: 'psichico', meta: 1, up: 1},
+  ondaTonante: {n: 'Onda tonante', liv: 1, tipo: 'ts', area: 3, ts: 'cos', d: '2d8', t: 'tuono', meta: 1, up: 1},
+  marchio: {n: 'Marchio del cacciatore', liv: 1, tipo: 'marchio', bonus: 1, t: 'perforante'},
+  maledizione: {n: 'Maledizione', liv: 1, tipo: 'marchio', bonus: 1, t: 'necrotico'},
+  bracciaHadar: {n: 'Braccia di Hadar', liv: 1, tipo: 'ts', area: 3, ts: 'for', d: '2d6', t: 'necrotico', meta: 1, up: 1},
+  raggioRovente: {n: 'Raggio rovente', liv: 2, tipo: 'raggi', d: '2d6', t: 'fuoco'},
+  armaSpirituale: {n: 'Arma spirituale', liv: 2, tipo: 'arma', bonus: 1, d: '1d8', t: 'forza'},
+  frantumare: {n: 'Frantumare', liv: 2, tipo: 'ts', area: 3, ts: 'cos', d: '3d8', t: 'tuono', meta: 1, up: 1},
+  raggioLunare: {n: 'Raggio lunare', liv: 2, tipo: 'ts', ts: 'cos', d: '2d10', t: 'radioso', meta: 1, up: 1}
+};
+const LISTE = {
+  Mago: [['dardoFuoco', 1], ['raggioGelo', 1], ['dardoIncantato', 1], ['maniBrucianti', 1], ['raggioRovente', 3]],
+  Stregone: [['dardoFuoco', 1], ['dardoIncantato', 1], ['maniBrucianti', 1], ['raggioRovente', 3]],
+  Chierico: [['fiammaSacra', 1], ['curaFerite', 1], ['parolaGuaritrice', 1], ['dardoGuida', 1], ['benedizione', 1], ['armaSpirituale', 3]],
+  Druido: [['produrreFiamma', 1], ['curaFerite', 1], ['ondaTonante', 1], ['raggioLunare', 3]],
+  Bardo: [['scherno', 1], ['parolaGuaritrice', 1], ['sussurri', 1], ['frantumare', 3]],
+  Warlock: [['deflagrazione', 1], ['maledizione', 1], ['bracciaHadar', 1]],
+  Paladino: [['benedizione', 2], ['curaFerite', 2]],
+  Ranger: [['marchio', 2], ['curaFerite', 2]]
+};
+const incantesimi = h => (LISTE[h.classe] || []).filter(([k, l]) => h.liv >= l).map(([k]) => Object.assign({k}, INC[k]));
+
+// ---------- eroe: calcoli ----------
+const mod = (h, a) => modV(h.car[a]);
+const castMod = h => CLASSI[h.classe].cast ? mod(h, CLASSI[h.classe].cast) : 0;
+const cdInc = h => 8 + PB + castMod(h);
+const caEroe = h => CLASSI[h.classe].ca(h);
+const tsBonus = (h, a) => mod(h, a) + (CLASSI[h.classe].ts.includes(a) ? PB : 0);
+function bonusAbil(h, s) {
+  if (s.startsWith('ts:')) return tsBonus(h, s.slice(3));
+  if (AB.includes(s)) return mod(h, s);
+  let b = mod(h, SK[s]);
+  if (h.comp.includes(s)) b += h.maestria.includes(s) ? 2 * PB : PB;
+  else if (h.classe === 'Bardo' && h.liv >= 2) b += 1;
+  return b;
+}
+const vantAbil = (h, s) => (h.classe === 'Ranger' && s === 'Sopravvivenza') || (s === 'ts:des' && h.classe === 'Barbaro' && h.liv >= 2) || (h.specie === 'Gnomo' && ['ts:int', 'ts:sag', 'ts:car'].includes(s));
+const nomeAbil = s => s.startsWith('ts:') ? 'TS ' + ABN[s.slice(3)] : AB.includes(s) ? ABN[s] : s;
+function migliore(h, lista) { // la prova migliore dell'eroe in una lista
+  let best = null; for (const s of lista) { const b = bonusAbil(h, s); if (!best || b > best.b) best = {s, b}; } return best;
+}
+const dvMedio = h => CLASSI[h.classe].dv / 2 + 1;
+const pfLivello = h => Math.max(1, dvMedio(h) + mod(h, 'cos')) + (h.specie === 'Nano' ? 1 : 0) + (h.classe === 'Stregone' ? 1 : 0);
+function risMax(h) {
+  const L = h.liv, c = h.classe, r = {};
+  if (c === 'Guerriero') { r.recupero = 1; if (L >= 2) r.impeto = 1; }
+  if (c === 'Barbaro') r.ira = L >= 3 ? 3 : 2;
+  if (c === 'Monaco' && L >= 2) r.ki = L;
+  if (c === 'Bardo') r.isp = Math.max(1, mod(h, 'car'));
+  if (c === 'Paladino') r.mani = 5 * L;
+  if (c === 'Paladino' && L >= 3) r.armaSacra = 1;
+  if (c === 'Chierico' && L >= 2) r.incanala = 1;
+  if (c === 'Druido' && L >= 2) r.forma = 2;
+  if (c === 'Stregone' && L >= 2) r.punti = L;
+  if (h.specie === 'Dragonide') r.soffio = 1;
+  if (h.specie === 'Mezzorco') r.tenacia = 1;
+  return r;
+}
+const RISN = {recupero: 'Recuperare energie', impeto: 'Azione impetuosa', ira: 'Ira', ki: 'Ki', isp: 'Ispirazione', mani: 'Imposizione (PF)', armaSacra: 'Arma sacra', incanala: 'Incanalare divinità', forma: 'Forma selvatica', punti: 'Punti stregoneria', soffio: 'Soffio', tenacia: 'Tenacia'};
+const BREVE = ['recupero', 'impeto', 'ki', 'incanala', 'forma', 'soffio', 'armaSacra'];
+function slotMax(h) {
+  const L = h.liv;
+  if (['Mago', 'Chierico', 'Druido', 'Bardo', 'Stregone'].includes(h.classe)) return {1: [2, 0], 2: [3, 0], 3: [4, 2]}[L];
+  if (['Paladino', 'Ranger'].includes(h.classe)) return {1: [0, 0], 2: [2, 0], 3: [3, 0]}[L];
+  if (h.classe === 'Warlock') return {1: [1, 0], 2: [2, 0], 3: [0, 2]}[L];
+  return [0, 0];
+}
+const haSlot = (h, lv = 1) => (lv <= 1 && h.slot[0] > 0) || h.slot[1] > 0;
+function usaSlot(h, lv = 1) { if (lv <= 1 && h.slot[0] > 0) { h.slot[0]--; return 1; } if (h.slot[1] > 0) { h.slot[1]--; return 2; } return 0; }
+function armi(h) { return CLASSI[h.classe].armi; }
+
+function assegnaSerie(classe, valori = [15, 14, 13, 12, 10, 8]) {
+  const v = [...valori].sort((a, b) => b - a), o = {};
+  CLASSI[classe].prio.forEach((a, i) => o[a] = v[i]);
+  return o;
+}
+function creaEroe({nome, specie, classe, base, comp, giocatore, maestria}) {
+  const sp = SPECIE[specie];
+  const h = {id: 'e' + Math.random().toString(36).slice(2, 8), giocatore, nome: nome || classe, specie, classe, liv: 1, base: {...base}, car: {},
+    comp: [...new Set([...(comp || []), ...(sp.sk || [])])], maestria: [], cond: {}, morte: {s: 0, f: 0}, pft: 0, dv: 1, morto: false};
+  AB.forEach(a => h.car[a] = Math.min(20, base[a] + (sp.bon[a] || 0)));
+  if (classe === 'Ladro') h.maestria = maestria || (h.comp.includes('Furtività') ? ['Furtività', ...h.comp.filter(s => s !== 'Furtività')] : h.comp).slice(0, 2);
+  h.pfMax = CLASSI[classe].dv + mod(h, 'cos') + (specie === 'Nano' ? 1 : 0) + (classe === 'Stregone' ? 1 : 0);
+  h.pf = h.pfMax;
+  h.ris = risMax(h); h.slot = slotMax(h).slice();
+  return h;
+}
+
+const PRONTI = [
+  {nome: 'Brunilde Pietrascudo', specie: 'Nano', classe: 'Guerriero', comp: ['Atletica', 'Intimidire'], m: 'Scudo alto, testa bassa: non arretra mai.'},
+  {nome: 'Thorga Zannarossa', specie: 'Mezzorco', classe: 'Barbaro', comp: ['Atletica', 'Sopravvivenza'], m: 'Quando si arrabbia, il bosco tace.'},
+  {nome: 'Pippo Lestomano', specie: 'Halfling', classe: 'Ladro', comp: ['Furtività', 'Rapidità di mano', 'Percezione', 'Inganno'], m: 'Ha sempre una tasca in più di te.'},
+  {nome: 'Elianor dei Salici', specie: 'Elfo', classe: 'Mago', comp: ['Arcano', 'Storia'], m: 'Studia le stelle e il fuoco.'},
+  {nome: 'Sorella Ada', specie: 'Umano', classe: 'Chierico', comp: ['Religione', 'Medicina'], m: 'Cura i vivi, quieta i morti.'},
+  {nome: 'Ser Aldo di Montebruno', specie: 'Umano', classe: 'Paladino', comp: ['Persuasione', 'Atletica'], m: 'Ha giurato di non lasciare indietro nessuno.'},
+  {nome: 'Kaelen Ventofolto', specie: 'Elfo', classe: 'Ranger', comp: ['Sopravvivenza', 'Furtività', 'Natura'], m: 'Legge le tracce come un libro.'},
+  {nome: 'Melusina', specie: 'Tiefling', classe: 'Bardo', comp: ['Persuasione', 'Intrattenere', 'Intuizione'], m: 'Una canzone per ogni paura.'},
+  {nome: 'Fronda', specie: 'Gnomo', classe: 'Druido', comp: ['Natura', 'Medicina'], m: 'Parla con i lupi, e i lupi rispondono.'},
+  {nome: 'Fra\' Tobia', specie: 'Umano', classe: 'Monaco', comp: ['Acrobazia', 'Intuizione'], m: 'Mani nude, mente quieta.'},
+  {nome: 'Varra Fiammacupa', specie: 'Dragonide', classe: 'Stregone', comp: ['Arcano', 'Intimidire'], m: 'Nelle vene, il fuoco di un drago.'},
+  {nome: 'Nerissa Vel', specie: 'Tiefling', classe: 'Warlock', comp: ['Inganno', 'Indagare'], m: 'Ha fatto un patto. Non dice con chi.'}
+];
+const eroePronto = (p, giocatore) => creaEroe({nome: p.nome, specie: p.specie, classe: p.classe, base: assegnaSerie(p.classe), comp: p.comp, giocatore});
+
+// ---------- mostri (SRD 5.1, statistiche adattate alla compagnia) ----------
+const A = (n, b, d, t, x = {}) => Object.assign({n, b, d, t}, x);
+const MOSTRI = {
+  bandito: {n: 'Bandito', img: 'bandit', ca: 12, pf: 11, car: [11, 12, 12, 10, 10, 10], att: [[A('Scimitarra', 3, '1d6+1', 'tagliente')], [A('Balestra leggera', 3, '1d8+1', 'perforante', {dist: 1})]]},
+  esploratore: {n: 'Esploratore', img: 'scout', ca: 13, pf: 16, car: [11, 14, 12, 11, 13, 11], att: [[A('Spada corta', 4, '1d6+2', 'perforante'), A('Spada corta', 4, '1d6+2', 'perforante')], [A('Arco lungo', 4, '1d8+2', 'perforante', {dist: 1}), A('Arco lungo', 4, '1d8+2', 'perforante', {dist: 1})]]},
+  capitano: {n: 'Rocca la Rossa', img: 'bandit-captain', ca: 15, car: [15, 16, 14, 14, 11, 14], unico: 1, parata: 1,
+    st: n => ({pf: [24, 36, 48, 65][n - 1], att: [n >= 3 ? [A('Scimitarra', 5, '1d6+3', 'tagliente'), A('Scimitarra', 5, '1d6+3', 'tagliente'), A('Pugnale', 5, '1d4+3', 'perforante')] : [A('Scimitarra', 5, '1d6+3', 'tagliente'), A('Pugnale', 5, '1d4+3', 'perforante')]]})},
+  cinghiale: {n: 'Cinghiale', img: 'boar', ca: 11, pf: 11, car: [13, 11, 12, 2, 9, 5], implacabile: 7, carica: 1, att: [[A('Zanna', 3, '1d6+1', 'tagliente')]]},
+  armatura: {n: 'Armatura animata', img: 'animated-armor', car: [14, 11, 13, 1, 3, 1], imm: ['veleno', 'psichico'],
+    st: n => ({ca: n >= 3 ? 18 : 16, pf: [20, 26, 33, 45][n - 1], att: [n >= 2 ? [A('Schianto', 4, '1d6+2', 'contundente'), A('Schianto', 4, '1d6+2', 'contundente')] : [A('Schianto', 4, '1d6+2', 'contundente')]]})},
+  sciame: {n: 'Sciame di topi', img: 'swarm-of-rats', ca: 10, car: [9, 11, 9, 2, 10, 3], res: ['contundente', 'perforante', 'tagliente'], sciame: 1,
+    st: n => ({pf: [14, 24, 18, 24][n - 1]}), att: [[A('Morsi', 2, '2d6', 'perforante')]]},
+  scheletro: {n: 'Scheletro', ca: 13, pf: 13, car: [10, 14, 15, 6, 8, 5], vuln: ['contundente'], imm: ['veleno'], nonMorto: 1, att: [[A('Spada corta', 4, '1d6+2', 'perforante')], [A('Arco corto', 4, '1d6+2', 'perforante', {dist: 1})]]},
+  zombi: {n: 'Zombi', ca: 8, pf: 22, car: [13, 6, 16, 3, 6, 5], imm: ['veleno'], nonMorto: 1, tempra: 1, att: [[A('Schianto', 3, '1d6+1', 'contundente')]]},
+  cultista: {n: 'Cultista', img: 'cultist', ca: 12, pf: 9, car: [11, 12, 10, 10, 11, 10], att: [[A('Scimitarra', 3, '1d6+1', 'tagliente')]]},
+  malvo: {n: 'Fratello Malvo', img: 'cultist-fanatic', ca: 13, car: [11, 14, 12, 10, 13, 14], unico: 1, boss: 1,
+    st: n => ({pf: [30, 40, 50, 60][n - 1], att: [n >= 2 ? [A('Pugnale', 4, '1d4+2', 'perforante'), A('Pugnale', 4, '1d4+2', 'perforante')] : [A('Pugnale', 4, '1d4+2', 'perforante')]], infliggi: n >= 3 ? 2 : 1, infD: n === 1 ? '2d10' : '3d10'})},
+  cane: {n: 'Cane della morte', img: 'death-dog', ca: 12, car: [15, 14, 14, 3, 13, 6], st: n => ({pf: n >= 4 ? 39 : 30}),
+    att: [[A('Morso', 4, '1d6+2', 'perforante', {veleno: 12}), A('Morso', 4, '1d6+2', 'perforante', {veleno: 12})]]}
+};
+const statM = (tipo, n) => { const M = MOSTRI[tipo]; return Object.assign({}, M, M.st ? M.st(n) : {}); };
+const modE = (e, a) => modV(MOSTRI[e.tipo].car[AB.indexOf(a)]);
+
+const INCONTRI = {
+  imboscata: n => [['bandito', [2, 3, 3, 4][n - 1]], ...(n >= 3 ? [['esploratore', 1]] : [])],
+  cinghiale: n => [['cinghiale', n >= 3 ? 2 : 1]],
+  fornace: n => [['capitano', 1], ...(n >= 2 ? [['bandito', n - 1]] : [])],
+  armatura: n => [['armatura', 1]],
+  topi: n => [['sciame', n >= 3 ? 2 : 1]],
+  cripta: n => [['scheletro', [2, 2, 3, 3][n - 1]], ...(n >= 2 ? [['zombi', n >= 4 ? 2 : 1]] : [])],
+  finale: n => [['malvo', 1], ['cultista', [1, 2, 2, 3][n - 1]], ...(n >= 3 ? [['cane', 1]] : [])]
+};
+
+// ---------- stato ----------
+let S = null; // partita in corso
+const UI = {schermo: 'home', modal: null, pending: null, busy: false, crea: null, nGiocatori: 1, diff: 'normale', slots: []};
+const vivi = () => S.eroi.filter(h => !h.morto);
+const inPiedi = () => S.eroi.filter(h => !h.morto && h.pf > 0);
+const nEroi = () => S.eroi.length;
+const fmt = s => String(s).replace(/\{([^{}|]*)\|([^{}]*)\}/g, (_, a, b) => nEroi() > 1 ? a : b);
+function salva() { if (S) LS.set('lume.partita', S); }
+function checkpoint() { if (S) LS.set('lume.cp', S); }
+function log(t) { if (S && S.comb) { S.comb.log.push(t); if (S.comb.log.length > 60) S.comb.log.shift(); } }
+function diario(t) { S.diario.push(t); if (S.diario.length > 200) S.diario.shift(); }
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2200); }
+
+function riposoBreve() {
+  const bardo = S.eroi.find(h => !h.morto && h.classe === 'Bardo' && h.liv >= 2);
+  for (const h of vivi()) {
+    if (h.pf <= 0) h.pf = 1;
+    while (h.dv > 0 && h.pf < h.pfMax - 2) { h.dv--; h.pf = Math.min(h.pfMax, h.pf + Math.max(1, rnd(CLASSI[h.classe].dv) + mod(h, 'cos'))); }
+    if (bardo) h.pf = Math.min(h.pfMax, h.pf + rnd(6));
+    const mx = risMax(h); BREVE.forEach(k => { if (k in mx) h.ris[k] = mx[k]; });
+    if (h.classe === 'Warlock') h.slot = slotMax(h).slice();
+    if (h.classe === 'Mago') { const m = slotMax(h); if (h.slot[0] < m[0]) h.slot[0]++; }
+    h.morte = {s: 0, f: 0};
+  }
+  diario('<b>Riposo breve.</b> La compagnia si medica e riprende fiato.');
+}
+function riposoLungo() {
+  for (const h of vivi()) {
+    h.pf = h.pfMax; h.pft = 0; h.dv = Math.min(h.liv, h.dv + Math.max(1, Math.floor(h.liv / 2)));
+    h.ris = risMax(h); h.slot = slotMax(h).slice(); h.cond = {}; h.morte = {s: 0, f: 0};
+  }
+  diario('<b>Riposo lungo.</b> Punti ferita, incantesimi e capacità tornano al massimo.');
+}
+function saliLivello(n) {
+  const nuovi = [];
+  for (const h of S.eroi) {
+    while (h.liv < n) {
+      h.liv++; const g = pfLivello(h); h.pfMax += g; if (!h.morto) h.pf += g; h.dv++;
+      nuovi.push({h, liv: h.liv, pf: g});
+    }
+    h.ris = risMax(h); h.slot = slotMax(h).slice();
+  }
+  S.fato++;
+  UI.modal = {tipo: 'livello', n, nuovi: nuovi.map(x => ({id: x.h.id, liv: x.liv, pf: x.pf}))};
+  diario(`<b>Livello ${n}!</b> La compagnia sale al ${n}° livello e guadagna un punto Fato.`);
+}
+function danniFuori(h, v) { // trappole: fuori dal combattimento non si muore
+  if (h.pft > 0) { const a = Math.min(h.pft, v); h.pft -= a; v -= a; }
+  h.pf = Math.max(1, h.pf - v);
+}
+
+/* =========================================================
+   DADI e VASSOIO
+   ========================================================= */
+const D20SVG = '<svg viewBox="0 0 48 48" aria-hidden="true"><polygon points="24,2 44,13 44,35 24,46 4,35 4,13" fill="#c4521f" stroke="#ffd6aa" stroke-opacity=".6" stroke-width="1.5"/><polygon points="24,9 37,31 11,31" fill="none" stroke="#ffd6aa" stroke-opacity=".35"/></svg>';
+const TR = {body: null, foot: null};
+function trayApri(titolo) {
+  const t = $('#tray'); t.hidden = false; t.onclick = null;
+  t.innerHTML = `<div class="tr-h">${titolo}</div><div class="tr-b"></div><div class="tr-f"></div>`;
+  TR.body = t.querySelector('.tr-b'); TR.foot = t.querySelector('.tr-f');
+}
+function trayRiga(html, cls = '') {
+  if (!TR.body || $('#tray').hidden) trayApri('');
+  const d = document.createElement('div'); d.className = 'tr-r ' + cls; d.innerHTML = html; TR.body.appendChild(d); TR.body.scrollTop = 1e6; return d;
+}
+function trayBottoni(btns) {
+  return new Promise(res => {
+    TR.foot.innerHTML = btns.map((b, i) => `<button class="btn sm ${b.pri ? 'pri' : 'ghost'}" data-i="${i}">${b.t}</button>`).join('');
+    TR.foot.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); TR.foot.innerHTML = ''; TR.foot.onclick = null; res(btns[+b.dataset.i].v); };
+  });
+}
+async function trayChiudi(ms) {
+  const t = $('#tray'); if (t.hidden) return;
+  await new Promise(res => { let done = false; const fin = () => { if (done) return; done = true; t.onclick = null; res(); }; t.onclick = fin; setTimeout(fin, ms ?? (IMP.veloce ? 450 : 1500)); });
+  t.hidden = true;
+}
+async function anima(el, finale, f = 20) {
+  if (IMP.veloce) { el.textContent = finale; return; }
+  const t0 = performance.now(); while (performance.now() - t0 < 480) { el.textContent = rnd(f); await sleep(45); } el.textContent = finale;
+}
+function chiediD20(nota) {
+  return new Promise(res => {
+    const r = trayRiga(`<div class="fis"><p>${nota}</p><div class="g20">${Array.from({length: 20}, (_, i) => `<button data-v="${i + 1}">${i + 1}</button>`).join('')}</div><button class="btn sm ghost" data-v="0">Tira per me</button></div>`);
+    r.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation(); r.remove(); res(+b.dataset.v); };
+  });
+}
+function chiediTotale(nota, min, max) {
+  return new Promise(res => {
+    const r = trayRiga(`<div class="fis"><p>${nota} <span class="muted">(${min}–${max})</span></p><div class="row"><input class="inp" type="number" inputmode="numeric" min="${min}" max="${max}" style="width:110px;font-size:18px;padding:8px"><button class="btn sm pri" data-v="ok">OK</button><button class="btn sm ghost" data-v="0">Tira per me</button></div></div>`);
+    const inp = r.querySelector('input'); setTimeout(() => inp.focus(), 50);
+    const fin = v => { r.remove(); res(v); };
+    r.onclick = e => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+      if (b.dataset.v === '0') return fin(0);
+      const v = parseInt(inp.value, 10); if (v >= min && v <= max) fin(v); else inp.style.outline = '2px solid #e27a62'; };
+    inp.onkeydown = e => { if (e.key === 'Enter') r.querySelector('[data-v=ok]').click(); };
+  });
+}
+const parseD = e => { const m = String(e).replace(/\s/g, '').match(/^(\d*)d(\d+)([+-]\d+)?$/); return m ? {n: +(m[1] || 1), f: +m[2], m: +(m[3] || 0)} : {n: 0, f: 0, m: parseInt(e, 10) || 0}; };
+
+// tiro d20 (h = eroe o null per i mostri). o: {lbl, bonus, adv, dis, cd, tipo:'att'|'prova'|'ts', critMin, cdLbl, fato}
+async function tiroD20(h, o) {
+  const adv = !!o.adv && !o.dis, dis = !!o.dis && !o.adv;
+  for (;;) {
+    let arr;
+    if (h && IMP.fisici) {
+      const v = await chiediD20(`<b>${esc(h.nome)}</b>: tira 1d20 per ${esc(o.lbl)}${adv ? ' <b>due volte e scegli il più alto</b>' : dis ? ' <b>due volte e scegli il più basso</b>' : ''}`);
+      arr = v ? [v] : null;
+    }
+    if (!arr) { arr = [rnd(20)]; if (adv || dis) arr.push(rnd(20)); }
+    let nat = arr.length === 1 ? arr[0] : adv ? Math.max(...arr) : Math.min(...arr);
+    const xs = [];
+    if (adv || dis) xs.push(`${adv ? 'vantaggio' : 'svantaggio'}${arr.length > 1 ? ' ' + arr.join(' e ') : ''}`);
+    if (nat === 1 && h && h.specie === 'Halfling') { const n2 = rnd(20); xs.push(`Fortunato: ritira l'1 → ${n2}`); nat = n2; }
+    let extra = 0;
+    if (h && h.cond.bened && (o.tipo === 'att' || o.tipo === 'ts')) { const b = rnd(4); extra += b; xs.push(`benedizione +${b}`); }
+    const okF = t => o.cd == null ? true : o.tipo === 'att' ? (nat >= (o.critMin || 20) || (nat !== 1 && t >= o.cd)) : t >= o.cd;
+    let tot = nat + o.bonus + extra, ok = okF(tot);
+    if (!ok && h && h.cond.isp && !(o.tipo === 'att' && nat === 1)) { const b = rnd(6); delete h.cond.isp; tot += b; xs.push(`ispirazione +${b}`); ok = okF(tot); }
+    const crit = o.tipo === 'att' && nat >= (o.critMin || 20);
+    const r = trayRiga(`<span class="dado ${crit ? 'c' : nat === 1 && o.tipo === 'att' ? 'f' : ''}">${D20SVG}<span class="dn">?</span></span><span><b>${esc(o.lbl)}</b> ${sg(o.bonus)}${extra ? ' +' + extra : ''} = <b>${tot}</b>${o.cd != null ? ` <span class="muted">contro ${o.cdLbl || 'CD'} ${o.cd}</span>` : ''}${xs.length ? `<br><small class="muted">${esc(xs.join(' · '))}</small>` : ''}</span><span class="es"></span>`);
+    await anima(r.querySelector('.dn'), nat);
+    const es = r.querySelector('.es');
+    if (o.cd != null) { es.className = 'es ' + (ok ? 'ok' : 'ko'); es.textContent = crit ? 'Critico!' : o.tipo === 'att' ? (ok ? 'Colpito' : 'Mancato') : (ok ? 'Successo' : 'Fallito'); }
+    if (!ok && h && S.fato > 0 && o.fato !== false) {
+      const v = await trayBottoni([{t: `✦ Usa un punto Fato e ritira (${S.fato})`, v: 1, pri: 1}, {t: 'Accetta', v: 0}]);
+      if (v) { S.fato--; trayRiga('✦ Il Fato concede un altro tiro…', 'n'); continue; }
+    }
+    return {nat, tot, ok, crit};
+  }
+}
+// danni: restituisce [{v, t}]. extra: [[n, f, etichetta, tipo]]
+async function tiroDanni(h, expr, o = {}) {
+  const p = parseD(expr), gruppi = [];
+  if (p.n) gruppi.push({n: p.n * (o.crit ? 2 : 1) + (o.selvaggio && o.crit ? 1 : 0), f: p.f, t: o.tipo, lbl: ''});
+  (o.extra || []).forEach(([n, f, lbl, t]) => gruppi.push({n: n * (o.crit ? 2 : 1), f, t: t || o.tipo, lbl}));
+  const flat = (o.mod || 0) + p.m, parti = [], descr = [];
+  for (const g of gruppi) {
+    let v = 0, dadi = [];
+    if (h && IMP.fisici) v = await chiediTotale(`<b>${esc(h.nome)}</b>: tira ${g.n}d${g.f}${g.lbl ? ' (' + esc(g.lbl) + ')' : ''} e scrivi la somma`, g.n, g.n * g.f);
+    if (!v) {
+      const tira = () => Array.from({length: g.n}, () => rnd(g.f));
+      dadi = tira();
+      if (o.potenziato) { const d2 = tira(); if (d2.reduce((a, b) => a + b, 0) > dadi.reduce((a, b) => a + b, 0)) dadi = d2; }
+      v = dadi.reduce((a, b) => a + b, 0);
+    }
+    parti.push({v, t: g.t}); descr.push(`${g.n}d${g.f}${g.lbl ? ' ' + g.lbl : ''}${dadi.length ? ' [' + dadi.join(', ') + ']' : ''}`);
+  }
+  if (!parti.length) parti.push({v: 0, t: o.tipo});
+  parti[0].v = Math.max(0, parti[0].v + flat);
+  const tot = parti.reduce((a, b) => a + b.v, 0);
+  const r = trayRiga(`<span class="dado">${D20SVG}<span class="dn">${tot}</span></span><span>${o.cura ? 'Cura' : 'Danni'}: ${esc(descr.join(' + '))}${flat ? ' ' + sg(flat) : ''} = <b>${tot}</b>${o.tipo && !o.cura ? ' <span class="muted">' + esc(o.tipo) + '</span>' : ''}</span>`);
+  if (!IMP.veloce) await sleep(250);
+  return parti;
+}
+const somma = parti => parti.reduce((a, b) => a + b.v, 0);
+
+/* =========================================================
+   COMBATTIMENTO
+   ========================================================= */
+const C = () => S.comb;
+const nemiciVivi = () => S.comb.nemici.filter(e => e.pf > 0);
+const caNemico = e => e.ca + (e.cond.scudoFede ? 2 : 0);
+const diffMul = () => ({facile: .75, normale: 1, dura: 1.25})[S.diff];
+const diffAtt = () => ({facile: -1, normale: 0, dura: 1})[S.diff];
+function nuovoNemico(tipo, n, lettera) {
+  const st = statM(tipo, n), pf = Math.max(1, Math.round(st.pf * diffMul()));
+  return {id: tipo + (lettera || '') + Math.random().toString(36).slice(2, 5), tipo, nome: st.n + (lettera ? ' ' + lettera : ''), img: st.img || null, ca: st.ca, pf, pfMax: pf, cond: {}, init: 0};
+}
+function nemiciDa(lista) {
+  const n = nEroi(), out = [];
+  for (const [tipo, q] of lista) for (let i = 0; i < q; i++) out.push(nuovoNemico(tipo, n, q > 1 ? 'ABCDEFG'[i] : ''));
+  return out;
+}
+async function avviaCombattimento(scelta) {
+  const nemici = nemiciDa(INCONTRI[scelta.combat](nEroi()));
+  S.comb = {key: scelta.combat, vinto: scelta.vinto, sorpresa: scelta.sorpresa || null, nemici, ordine: [], idx: 0, round: 1, log: [], turno: {}, fine: null};
+  if (scelta.combat === 'finale' && !S.flag.debolezza) nemici[0].cond.scudoFede = 1;
+  for (const h of vivi()) { h.cond = {}; if (S.flag.benedetti && scelta.combat === 'finale') h.cond.bened = 1; }
+  // iniziativa
+  trayApri('Iniziativa');
+  const ord = [];
+  for (const h of vivi()) { const r = await tiroD20(h, {lbl: `Iniziativa · ${h.nome}`, bonus: mod(h, 'des'), tipo: 'prova', fato: false}); ord.push({k: 'e', id: h.id, v: r.tot + mod(h, 'des') / 100}); }
+  const perTipo = {};
+  for (const e of nemici) { if (!(e.tipo in perTipo)) perTipo[e.tipo] = rnd(20) + modE(e, 'des'); e.init = perTipo[e.tipo]; ord.push({k: 'n', id: e.id, v: e.init - .001}); }
+  trayRiga(`I nemici: ${Object.entries(perTipo).map(([t, v]) => statM(t, 1).n + ' ' + v).join(', ')}`, 'n');
+  await trayChiudi();
+  ord.sort((a, b) => b.v - a.v);
+  S.comb.ordine = ord;
+  log(`<b>Lo scontro comincia!</b> Ordine: ${ord.map(o => nomeAttore(o)).join(', ')}.`);
+  if (S.comb.sorpresa === 'eroi') log('I nemici sono colti di sorpresa: nel primo round non agiscono.');
+  if (S.comb.sorpresa === 'nemici') log('Siete colti di sorpresa: nel primo round non agite.');
+  if (nemici[0].cond.scudoFede) log('Fratello Malvo è avvolto da uno scudo di luce grigia (+2 CA).');
+  await inizioTurno();
+}
+const attoreDi = o => o.k === 'e' ? S.eroi.find(h => h.id === o.id) : S.comb.nemici.find(e => e.id === o.id);
+const nomeAttore = o => (attoreDi(o) || {}).nome || '?';
+const attore = () => S.comb.ordine[S.comb.idx];
+
+async function inizioTurno() {
+  const c = S.comb; if (!c || c.fine) return;
+  const o = attore(), a = attoreDi(o);
+  c.turno = {azione: true, bonus: true};
+  if (!a) return fineTurno();
+  if (c.round === 1 && ((o.k === 'n' && c.sorpresa === 'eroi') || (o.k === 'e' && c.sorpresa === 'nemici'))) { log(`${a.nome} è colto di sorpresa e perde il turno.`); return fineTurno(); }
+  if (o.k === 'n') {
+    if (a.pf <= 0) return fineTurno();
+    UI.busy = true; render();
+    await sleep(IMP.veloce ? 150 : 450);
+    await turnoNemico(a);
+    UI.busy = false;
+    return fineTurno();
+  }
+  // eroe
+  if (a.morto) return fineTurno();
+  delete a.cond.schivata; delete a.cond.irruento; delete a.cond.prono;
+  if (a.pf <= 0) { await tiroMorte(a); return fineTurno(); }
+  UI.busy = false; salva(); render();
+}
+async function fineTurno() {
+  const c = S.comb; if (!c) return;
+  if (controllaFine()) { render(); return; }
+  c.idx++;
+  if (c.idx >= c.ordine.length) { c.idx = 0; c.round++; log(`— Round ${c.round} —`); }
+  UI.pending = null;
+  salva();
+  await inizioTurno();
+}
+function controllaFine() {
+  const c = S.comb;
+  if (!nemiciVivi().filter(e => !e.cond.scacciato).length) {
+    c.fine = 'vinto';
+    if (nemiciVivi().length) log('I nemici rimasti fuggono nel buio.');
+    log('<b>Vittoria!</b>');
+    return true;
+  }
+  if (!inPiedi().length) { c.fine = 'perso'; log('<b>La compagnia è caduta.</b>'); return true; }
+  return false;
+}
+async function chiudiCombattimento() {
+  const c = S.comb; UI.busy = false; UI.pending = null;
+  if (c.fine === 'vinto') {
+    for (const h of vivi()) { if (h.pf <= 0) { h.pf = 1; diario(`${esc(h.nome)} si rialza a fatica.`); } if (h.cond.lupo) h.pft = 0; h.cond = {}; h.morte = {s: 0, f: 0}; }
+    S.stat.scontri++;
+    diario(`<b>Scontro vinto</b> in ${c.round} round.`);
+    const dest = c.vinto; S.comb = null; await vai(dest);
+  } else {
+    S.comb = null; await vai('sconfitta');
+  }
+}
+async function tiroMorte(h) {
+  if (S.diff === 'facile' || h.morte.stabile) { log(`${h.nome} è privo di sensi.`); return; }
+  trayApri(`${h.nome} lotta contro la morte`);
+  const r = await tiroD20(h, {lbl: 'Tiro salvezza contro la morte', bonus: 0, cd: 10, tipo: 'ts'});
+  if (r.nat === 20) { h.pf = 1; h.morte = {s: 0, f: 0}; trayRiga(`<b>${esc(h.nome)} riapre gli occhi con 1 PF!</b>`); log(`${h.nome} si rialza con 1 PF!`); }
+  else if (r.ok) { h.morte.s++; if (h.morte.s >= 3) { h.morte.stabile = true; trayRiga('Stabile: non morirà, ma resta a terra.'); } }
+  else { h.morte.f += r.nat === 1 ? 2 : 1; if (h.morte.f >= 3) { h.morto = true; trayRiga(`<b>${esc(h.nome)} è morto.</b>`, 'n'); log(`<b>${h.nome} è morto.</b>`); S.stat.morti++; } }
+  if (!h.morto && h.pf <= 0) trayRiga(`Successi ${h.morte.s}/3 · Fallimenti ${h.morte.f}/3`, 'n');
+  await trayChiudi();
+}
+
+// ---------- danni ----------
+async function danneggia(e, parti, h, o = {}) {
+  const M = statM(e.tipo, nEroi());
+  let tot = 0, note = [];
+  for (const {v, t} of parti) {
+    let x = v;
+    if (M.imm && M.imm.includes(t)) { x = 0; note.push('immune al ' + t); }
+    else { if (M.res && M.res.includes(t)) { x = Math.floor(x / 2); note.push('resiste'); } if (M.vuln && M.vuln.includes(t)) { x *= 2; note.push('vulnerabile!'); } }
+    tot += x;
+  }
+  if (tot <= 0) { trayRiga(`${esc(e.nome)} non subisce danni${note.length ? ' (' + note.join(', ') + ')' : ''}.`, 'n'); return 0; }
+  e.pf -= tot; delete e.cond.scacciato;
+  trayRiga(`<b>${tot}</b> danni a ${esc(e.nome)}${note.length ? ' <span class="muted">(' + [...new Set(note)].join(', ') + ')</span>' : ''}`);
+  if (e.pf <= 0 && M.tempra && !o.crit && !parti.some(p => p.t === 'radioso')) {
+    const s = rnd(20) + modE(e, 'cos');
+    if (s >= 5 + tot) { e.pf = 1; trayRiga(`${esc(e.nome)}: tempra da non morto (${s} contro CD ${5 + tot})… si rialza!`, 'n'); log(`${e.nome} si rialza, ostinato.`); }
+  }
+  if (e.pf <= 0 && M.implacabile && !e.cond.implUsato && tot <= M.implacabile) { e.pf = 1; e.cond.implUsato = 1; trayRiga(`${esc(e.nome)} è implacabile: resta in piedi con 1 PF!`, 'n'); }
+  if (e.pf <= 0) {
+    e.pf = 0; S.stat.nemici++;
+    trayRiga(`<b>${esc(e.nome)} è sconfitto!</b>`); log(`${h ? h.nome + ' abbatte' : 'Cade'} ${e.nome}.`);
+    if (h && h.classe === 'Warlock') { const t = Math.max(1, mod(h, 'car') + h.liv); if (t > h.pft) { h.pft = t; trayRiga(`Benedizione dell'Immondo: ${esc(h.nome)} ottiene ${t} PF temporanei.`, 'n'); } }
+  } else log(`${e.nome} subisce ${tot} danni (${e.pf}/${e.pfMax}).`);
+  if (M.boss && !e.cond.fase && e.pf > 0 && e.pf <= e.pfMax / 2) { e.cond.fase = 1; await rinforzi(e); }
+  return tot;
+}
+async function rinforzi(boss) {
+  const q = nEroi() <= 2 ? 1 : 2, c = S.comb;
+  trayRiga('<b>Il Lume nero pulsa: i morti rispondono!</b>', 'n');
+  log('Malvo solleva il Lume nero: dal pavimento emergono degli zombi!');
+  const idxBoss = c.ordine.findIndex(o => o.id === boss.id);
+  for (let i = 0; i < q; i++) {
+    const z = nuovoNemico('zombi', nEroi(), 'risorto ' + (i + 1)); z.nome = 'Zombi risorto' + (q > 1 ? ' ' + (i + 1) : '');
+    c.nemici.push(z); c.ordine.splice(idxBoss + 1 + i, 0, {k: 'n', id: z.id, v: 0});
+    if (idxBoss + 1 + i <= c.idx) c.idx++;
+  }
+}
+const FISICI = ['contundente', 'perforante', 'tagliente'];
+function ferisciEroe(h, v, t) {
+  if (h.cond.ira && FISICI.includes(t)) v = Math.floor(v / 2);
+  if (t === 'fuoco' && (h.specie === 'Tiefling' || h.specie === 'Dragonide')) v = Math.floor(v / 2);
+  if (t === 'veleno' && h.specie === 'Nano') v = Math.floor(v / 2);
+  if (h.pft > 0) { const a = Math.min(h.pft, v); h.pft -= a; v -= a; if (!h.pft && h.cond.lupo) { delete h.cond.lupo; trayRiga(`${esc(h.nome)} torna alla sua forma.`, 'n'); } }
+  h.pf -= v;
+  trayRiga(`${esc(h.nome)} subisce <b>${v}</b> danni (${Math.max(0, h.pf)}/${h.pfMax}).`);
+  if (h.pf <= 0) {
+    if (h.ris.tenacia > 0) { h.ris.tenacia--; h.pf = 1; trayRiga(`Tenacia implacabile: ${esc(h.nome)} resta in piedi con 1 PF!`, 'n'); log(`${h.nome} si rifiuta di cadere!`); return; }
+    h.pf = 0; h.morte = {s: 0, f: 0}; delete h.cond.ira; delete h.cond.bened; S.stat.cadute++;
+    trayRiga(`<b>${esc(h.nome)} cade a terra privo di sensi!</b>`); log(`${h.nome} cade privo di sensi!`);
+  }
+}
+function curaEroe(h, v) {
+  if (h.morto) return 0;
+  const prima = Math.max(0, h.pf); h.pf = Math.min(h.pfMax, prima + v);
+  if (prima <= 0 && h.pf > 0) { h.morte = {s: 0, f: 0}; trayRiga(`${esc(h.nome)} si rialza!`, 'n'); }
+  return h.pf - prima;
+}
+
+// ---------- turno dei nemici ----------
+function scegliBersaglio(lista) {
+  if (Math.random() < .4) return [...lista].sort((a, b) => a.pf - b.pf)[0];
+  return lista[Math.floor(Math.random() * lista.length)];
+}
+async function tsEroe(h, a, cd, lbl) {
+  return (await tiroD20(h, {lbl: lbl || 'TS ' + ABN[a], bonus: tsBonus(h, a), adv: vantAbil(h, 'ts:' + a), cd, tipo: 'ts'})).ok;
+}
+async function turnoNemico(e) {
+  const M = statM(e.tipo, nEroi());
+  if (e.cond.scacciato) { log(`${e.nome} si rannicchia, scacciato dalla luce divina.`); return; }
+  delete e.cond.prono; delete e.cond.parata;
+  let lista = inPiedi(); if (!lista.length) return;
+  let bers = scegliBersaglio(lista);
+  // Malvo: Infliggi ferite
+  if (M.boss && (e.cond.infl || 0) < M.infliggi && Math.random() < .5) {
+    e.cond.infl = (e.cond.infl || 0) + 1;
+    trayApri(`${e.nome} lancia Infliggi ferite su ${bers.nome}`);
+    const r = await tiroD20(null, {lbl: 'Infliggi ferite', bonus: 3 + diffAtt() + (e.cond.schernito ? 0 : 0), dis: !!e.cond.schernito || !!bers.cond.schivata, adv: !!bers.cond.irruento, cd: caEroe(bers), cdLbl: 'CA', tipo: 'att'});
+    delete e.cond.schernito;
+    if (r.ok) { const p = await tiroDanni(null, M.infD, {crit: r.crit, tipo: 'necrotico'}); ferisciEroe(bers, somma(p), 'necrotico'); }
+    log(`${e.nome} scaglia energia necrotica contro ${bers.nome}${r.ok ? '' : ', ma manca'}.`);
+    await trayChiudi(); return;
+  }
+  const seq = M.att.length > 1 && Math.random() < .3 ? M.att[1] : M.att[0];
+  trayApri(`${e.nome} attacca ${bers.nome}`);
+  let colpi = 0;
+  for (const a of seq) {
+    if (bers.pf <= 0) { lista = inPiedi(); if (!lista.length) break; bers = scegliBersaglio(lista); trayRiga(`…e si volta verso ${esc(bers.nome)}`, 'n'); }
+    let adv = false, dis = false;
+    if (bers.cond.schivata) dis = true;
+    if (bers.cond.irruento) adv = true;
+    if (bers.cond.prono && !a.dist) adv = true;
+    if (e.cond.schernito) { dis = true; delete e.cond.schernito; }
+    if (e.cond.avvelenato) dis = true;
+    const r = await tiroD20(null, {lbl: a.n, bonus: a.b + diffAtt(), adv, dis, cd: caEroe(bers), cdLbl: 'CA ' + bers.nome, tipo: 'att'});
+    if (!r.ok) continue;
+    colpi++;
+    let dadi = a.d; if (M.sciame && e.pf <= e.pfMax / 2) dadi = '1d6';
+    const extra = [];
+    if (M.carica && !e.cond.caricato) { e.cond.caricato = 1; extra.push([1, 6, 'carica']); }
+    const p = await tiroDanni(null, dadi, {crit: r.crit, tipo: a.t, extra});
+    ferisciEroe(bers, somma(p), a.t);
+    if (bers.pf > 0 && M.carica && extra.length) { if (!await tsEroe(bers, 'for', 11, 'TS Forza contro la carica')) { bers.cond.prono = 1; trayRiga(`${esc(bers.nome)} finisce prono!`, 'n'); } }
+    if (bers.pf > 0 && a.veleno && !bers.cond.avvelenato) { if (!await tsEroe(bers, 'cos', a.veleno, 'TS Costituzione contro il morbo')) { bers.cond.avvelenato = 1; trayRiga(`${esc(bers.nome)} è avvelenato: svantaggio ai tiri per colpire.`, 'n'); } }
+  }
+  log(`${e.nome} attacca ${bers.nome}: ${colpi ? colpi + ' colpi a segno' : 'manca'}.`);
+  await trayChiudi();
+}
+
+// ---------- azioni degli eroi ----------
+const altriInPiedi = h => inPiedi().some(x => x.id !== h.id);
+async function colpisci(h, e, o) {
+  const T = S.comb.turno;
+  let adv = false, dis = false;
+  if (h.cond.nascosto) { adv = true; delete h.cond.nascosto; }
+  if (h.cond.aiutato) { adv = true; delete h.cond.aiutato; }
+  if (h.cond.mira) { adv = true; delete h.cond.mira; }
+  if (o.irruento) adv = true;
+  if (e.cond.guida) { adv = true; delete e.cond.guida; }
+  if (e.cond.prono) { if (o.dist) dis = true; else adv = true; }
+  if (h.cond.avvelenato) dis = true;
+  trayApri(`${h.nome} → ${e.nome}: ${o.nome}`);
+  const r = await tiroD20(h, {lbl: o.nome, bonus: o.bonus, adv, dis, cd: caNemico(e), cdLbl: 'CA', tipo: 'att', critMin: o.crit || 20});
+  let colpito = r.ok;
+  if (colpito && !r.crit && !o.dist && !o.magia && statM(e.tipo, 1).parata && !e.cond.parata && r.tot < caNemico(e) + 2) {
+    e.cond.parata = 1; colpito = false; trayRiga(`${esc(e.nome)} para il colpo all'ultimo istante (+2 CA)!`, 'n');
+  }
+  if (r.crit) S.stat.critici++;
+  if (!colpito) { log(`${h.nome} manca ${e.nome}.`); await trayChiudi(); return false; }
+  const extra = []; let m = o.mod || 0;
+  if (o.ira && h.cond.ira) m += 2;
+  if (o.duello) m += 2;
+  if (o.furtivo && h.classe === 'Ladro' && !T.furtivo && ((adv && !dis) || altriInPiedi(h))) { T.furtivo = 1; extra.push([h.liv >= 3 ? 2 : 1, 6, 'attacco furtivo']); }
+  if (!o.area && e.cond.marchio === h.id) extra.push([1, 6, 'marchio']);
+  if (!o.area && e.cond.malediz === h.id) extra.push([1, 6, 'maledizione', 'necrotico']);
+  if (h.classe === 'Ranger' && h.liv >= 3 && !T.colosso && e.pf < e.pfMax) { T.colosso = 1; extra.push([1, 8, 'uccisore di colossi']); }
+  if (h.classe === 'Paladino' && h.liv >= 2 && !o.dist && !o.magia && haSlot(h)) {
+    const v = await trayBottoni([{t: 'Punizione divina (spendi uno slot)', v: 1, pri: 1}, {t: 'No', v: 0}]);
+    if (v) { const lv = usaSlot(h); extra.push([1 + lv + (statM(e.tipo, 1).nonMorto ? 1 : 0), 8, 'punizione divina', 'radioso']); }
+  }
+  const pot = o.magia && h.cond.potenziato; if (pot) delete h.cond.potenziato;
+  const p = await tiroDanni(h, o.dadi, {mod: m, crit: r.crit, extra, tipo: o.tipo, selvaggio: h.specie === 'Mezzorco' && !o.dist && !o.magia, potenziato: pot});
+  await danneggia(e, p, h, {crit: r.crit});
+  if (e.pf > 0 && o.dopo) await o.dopo(e);
+  await trayChiudi();
+  return true;
+}
+async function incantesimoTS(h, sp, bersagli, lv) {
+  const cd = sp.cdFissa || cdInc(h);
+  trayApri(`${h.nome}: ${sp.n}`);
+  let dadi = sp.d; if (sp.up && lv > sp.liv) { const p = parseD(dadi); dadi = (p.n + (lv - sp.liv)) + 'd' + p.f; }
+  const pot = h.cond.potenziato; if (pot) delete h.cond.potenziato;
+  const p = await tiroDanni(h, dadi, {tipo: sp.t, potenziato: pot});
+  const tot = somma(p);
+  for (const e of bersagli) {
+    const nat = rnd(20), s = nat + modE(e, sp.ts), salva = s >= cd;
+    trayRiga(`${esc(e.nome)}: TS ${ABS[sp.ts]} ${nat}${sg(modE(e, sp.ts))} = ${s} contro CD ${cd} → <b>${salva ? 'resiste' : 'fallisce'}</b>`, 'n');
+    const v = salva ? (sp.meta ? Math.floor(tot / 2) : 0) : tot;
+    if (v > 0) await danneggia(e, [{v, t: sp.t}], h, {});
+    if (!salva && sp.eff === 'schernito' && e.pf > 0) { e.cond.schernito = 1; trayRiga(`${esc(e.nome)} avrà svantaggio al prossimo attacco.`, 'n'); }
+  }
+  log(`${h.nome} lancia ${sp.n}.`);
+  await trayChiudi();
+}
+async function curaCon(h, t, dadi, bonus, nome) {
+  trayApri(`${h.nome}: ${nome} su ${t.nome}`);
+  const p = await tiroDanni(h, dadi, {mod: bonus, cura: true});
+  const v = curaEroe(t, somma(p));
+  trayRiga(`${esc(t.nome)} recupera <b>${v}</b> PF (${t.pf}/${t.pfMax}).`);
+  if (S.comb) log(`${h.nome} cura ${t.nome} di ${v} PF.`); else diario(`${esc(h.nome)} cura ${esc(t.nome)} di ${v} PF.`);
+  await trayChiudi();
+}
+const bonusCura = (h, lv) => castMod(h) + (h.classe === 'Chierico' ? 2 + lv : 0);
+function spellCura(sp) { return async (h, [t]) => { const lv = usaSlot(h, 1); let d = sp.d; if (lv > 1) { const p = parseD(d); d = (p.n + lv - 1) + 'd' + p.f; } await curaCon(h, t, d, bonusCura(h, lv), sp.n); }; }
+
+// elenco delle azioni possibili per l'eroe di turno
+// bers: 'n' nemico, 'area' più nemici, 'a' alleato in piedi, 'a0' alleato vivo (anche a terra), 'altro' altro alleato in piedi, 'giu' alleato a terra, '-' nessuno
+// tipo: 'a' azione, 'b' azione bonus, 'l' libera
+function azioniEroe(h) {
+  const T = S.comb.turno, L = h.liv, cl = h.classe, out = [], ab = castMod(h);
+  const add = o => out.push(o);
+  if (h.cond.lupo) {
+    add({n: 'Morso (lupo)', sub: '+4 · 2d4+2', tipo: 'a', bers: 'n', run: async (h, [e]) => { T.attaccato = 1; await colpisci(h, e, {nome: 'Morso', bonus: 4, dadi: '2d4', mod: 2, tipo: 'perforante', dopo: async e => { if (rnd(20) + modE(e, 'for') < 11) { e.cond.prono = 1; trayRiga(`${esc(e.nome)} è atterrato!`, 'n'); } }}); }});
+  } else for (const w of armi(h)) {
+    const k = w.fin ? (mod(h, 'des') >= mod(h, 'for') ? 'des' : 'for') : w.a;
+    const bonus = PB + mod(h, k) + (w.dist && cl === 'Ranger' && L >= 2 ? 2 : 0) + (h.cond.armaSacra ? Math.max(0, mod(h, 'car')) : 0);
+    const dm = mod(h, k), duello = !!w.duello && (cl === 'Guerriero' || (cl === 'Paladino' && L >= 2));
+    let dadi = w.d; if (cl === 'Monaco' && w.n.startsWith('Colpo')) dadi = '1d4';
+    const base = {nome: w.n, bonus, dadi, mod: dm, tipo: w.t, dist: !!w.dist, duello, ira: !w.dist && k === 'for', furtivo: !!(w.fin || w.dist), crit: cl === 'Guerriero' && L >= 3 ? 19 : 20};
+    add({n: `${w.dist ? (w.n.startsWith('Arco') ? 'Tira' : 'Lancia') : 'Attacca'}: ${w.n}`, sub: `${sg(bonus)} · ${dadi}${sg(dm + (duello ? 2 : 0) + (h.cond.ira && base.ira ? 2 : 0))}`, tipo: 'a', bers: 'n', run: async (h, [e]) => { T.attaccato = 1; await colpisci(h, e, base); }});
+    if (cl === 'Barbaro' && L >= 2 && !w.dist) add({n: `Attacco irruento: ${w.n}`, sub: 'vantaggio, ma i nemici ne hanno contro di te', tipo: 'a', bers: 'n', run: async (h, [e]) => { T.attaccato = 1; h.cond.irruento = 1; await colpisci(h, e, Object.assign({}, base, {irruento: 1})); }});
+    if (cl === 'Barbaro' && L >= 3 && h.cond.ira && !w.dist && T.attaccato) add({n: `Frenesia: ${w.n}`, sub: 'attacco bonus durante l\'ira', tipo: 'b', bers: 'n', run: async (h, [e]) => { await colpisci(h, e, base); }});
+  }
+  // incantesimi
+  if (!h.cond.lupo) for (const sp of incantesimi(h)) {
+    const costo = sp.liv > 0, ok = !costo || haSlot(h, sp.liv), tipo = sp.bonus ? 'b' : 'a';
+    const slotTxt = costo ? ` · slot ${sp.liv}°` : ' · trucchetto';
+    if (sp.tipo === 'att') {
+      const mm = sp.agon && L >= 2 ? Math.max(0, mod(h, 'car')) : 0;
+      add({n: sp.n, sub: `${sg(PB + ab)} · ${sp.d}${mm ? sg(mm) : ''} ${sp.t}${slotTxt}`, tipo, bers: 'n', dis: ok ? '' : 'slot esauriti', run: async (h, [e]) => {
+        let d = sp.d; if (costo) { const lv = usaSlot(h, sp.liv); if (sp.up && lv > sp.liv) { const p = parseD(d); d = (p.n + lv - sp.liv) + 'd' + p.f; } }
+        await colpisci(h, e, {nome: sp.n, bonus: PB + ab, dadi: d, mod: mm, tipo: sp.t, dist: 1, magia: 1, dopo: sp.eff === 'guida' ? async e => { e.cond.guida = 1; trayRiga(`Il prossimo attacco contro ${esc(e.nome)} avrà vantaggio.`, 'n'); } : null});
+      }});
+    } else if (sp.tipo === 'ts') {
+      add({n: sp.n, sub: `TS ${ABS[sp.ts]} CD ${cdInc(h)} · ${sp.d} ${sp.t}${sp.area ? ' · fino a ' + sp.area + ' nemici' : ''}${slotTxt}`, tipo, bers: sp.area ? 'area' : 'n', area: sp.area, dis: ok ? '' : 'slot esauriti', run: async (h, ts) => { const lv = costo ? usaSlot(h, sp.liv) : 0; await incantesimoTS(h, sp, ts, lv); }});
+    } else if (sp.tipo === 'auto') {
+      add({n: sp.n, sub: `colpisce sempre · 3 dardi da 1d4+1${slotTxt}`, tipo, bers: 'n', dis: ok ? '' : 'slot esauriti', run: async (h, [e]) => {
+        const lv = usaSlot(h, 1), q = 2 + lv; trayApri(`${h.nome}: ${sp.n}`);
+        const pot = h.cond.potenziato; delete h.cond.potenziato;
+        const p = await tiroDanni(h, q + 'd4', {mod: q, tipo: 'forza', potenziato: pot}); await danneggia(e, p, h); log(`${h.nome} scaglia ${q} dardi incantati.`); await trayChiudi(); }});
+    } else if (sp.tipo === 'cura') {
+      add({n: sp.n, sub: `${sp.d}${sg(bonusCura(h, 1))} PF${sp.bonus ? ' · azione bonus' : ''}${slotTxt}`, tipo, bers: 'a0', dis: ok ? '' : 'slot esauriti', run: spellCura(sp)});
+    } else if (sp.tipo === 'bened') {
+      add({n: sp.n, sub: `+1d4 ai tiri per colpire e ai TS di 3 eroi${slotTxt}`, tipo, bers: '-', dis: ok ? (h.cond.concBened ? 'già attiva' : '') : 'slot esauriti', run: async h => {
+        usaSlot(h, 1); const lista = [h, ...inPiedi().filter(x => x.id !== h.id)].slice(0, 3); lista.forEach(x => x.cond.bened = 1); h.cond.concBened = 1; log(`${h.nome} benedice ${lista.map(x => x.nome).join(', ')}.`); toast('Benedizione!'); }});
+    } else if (sp.tipo === 'marchio') {
+      const key = sp.k === 'marchio' ? 'marchio' : 'malediz', attivo = S.comb.nemici.find(e => e.cond[key] === h.id && e.pf > 0);
+      const sposta = h.cond[key + 'On'] && !attivo;
+      add({n: sposta ? `Sposta ${sp.n.toLowerCase()}` : sp.n, sub: `+1d6 ${sp.t === 'necrotico' ? 'necrotici' : ''} ai tuoi colpi sul bersaglio · azione bonus${sposta ? ' · gratis' : slotTxt}`, tipo: 'b', bers: 'n', dis: attivo ? 'già attivo' : (sposta || ok ? '' : 'slot esauriti'), run: async (h, [e]) => {
+        if (!sposta) usaSlot(h, 1); e.cond[key] = h.id; h.cond[key + 'On'] = 1; log(`${h.nome} lancia ${sp.n} su ${e.nome}.`); toast(sp.n); }});
+    } else if (sp.tipo === 'raggi') {
+      add({n: sp.n, sub: `3 raggi da ${sp.d} ${sp.t}${slotTxt}`, tipo, bers: 'n', dis: h.slot[1] > 0 ? '' : 'serve uno slot di 2°', run: async (h, [e]) => {
+        h.slot[1]--; for (let i = 0; i < 3; i++) { let t = e.pf > 0 ? e : nemiciVivi()[0]; if (!t) break; await colpisci(h, t, {nome: `${sp.n} (${i + 1}/3)`, bonus: PB + ab, dadi: sp.d, tipo: sp.t, dist: 1, magia: 1}); } }});
+    } else if (sp.tipo === 'arma') {
+      if (!h.cond.armaSp) add({n: sp.n, sub: `evoca un'arma: subito un attacco ${sg(PB + ab)} · 1d8${sg(ab)}, poi uno ogni turno come azione bonus`, tipo: 'b', bers: 'n', dis: h.slot[1] > 0 ? '' : 'serve uno slot di 2°', run: async (h, [e]) => {
+        h.slot[1]--; h.cond.armaSp = 1; await colpisci(h, e, {nome: 'Arma spirituale', bonus: PB + ab, dadi: '1d8', mod: ab, tipo: 'forza', dist: 1, magia: 1}); }});
+      else add({n: 'Arma spirituale: attacca', sub: `${sg(PB + ab)} · 1d8${sg(ab)} forza`, tipo: 'b', bers: 'n', run: async (h, [e]) => { await colpisci(h, e, {nome: 'Arma spirituale', bonus: PB + ab, dadi: '1d8', mod: ab, tipo: 'forza', dist: 1, magia: 1}); }});
+    }
+  }
+  // capacità di classe e di specie
+  const R = h.ris;
+  if (cl === 'Guerriero') {
+    add({n: 'Recuperare energie', sub: `1d10+${L} PF a te stesso`, tipo: 'b', bers: '-', dis: R.recupero ? '' : 'già usato', run: async h => { R.recupero--; await curaCon(h, h, '1d10', L, 'Recuperare energie'); }});
+    if (L >= 2) add({n: 'Azione impetuosa', sub: 'ottieni un\'altra azione', tipo: 'l', bers: '-', dis: !R.impeto ? 'già usata' : T.azione ? 'hai ancora l\'azione' : '', run: async h => { R.impeto--; T.azione = true; log(`${h.nome} trova la forza per un'altra azione!`); toast('Azione impetuosa!'); }});
+  }
+  if (cl === 'Barbaro') add({n: 'Ira', sub: '+2 danni in mischia, dimezzi i danni fisici', tipo: 'b', bers: '-', dis: h.cond.ira ? 'già in ira' : R.ira ? '' : 'esaurita', run: async h => { R.ira--; h.cond.ira = 1; log(`${h.nome} entra in ira!`); toast('IRA!'); }});
+  if (cl === 'Ladro' && L >= 2) add({n: 'Azione scaltra: nascondersi', sub: 'Furtività CD 13 → vantaggio al prossimo attacco', tipo: 'b', bers: '-', dis: h.cond.nascosto ? 'già nascosto' : '', run: async h => {
+    trayApri(`${h.nome} si nasconde`); const r = await tiroD20(h, {lbl: 'Furtività', bonus: bonusAbil(h, 'Furtività'), cd: 13, tipo: 'prova'}); if (r.ok) h.cond.nascosto = 1; await trayChiudi(); }});
+  if (cl === 'Ladro' && L >= 3) add({n: 'Mira stabile', sub: 'vantaggio al prossimo attacco', tipo: 'b', bers: '-', dis: h.cond.mira ? 'già attiva' : '', run: async h => { h.cond.mira = 1; toast('Mira stabile'); }});
+  if (cl === 'Chierico' && L >= 2) {
+    add({n: 'Scacciare non morti', sub: `i non morti: TS SAG CD ${cdInc(h)} o fuggono`, tipo: 'a', bers: '-', dis: R.incanala ? '' : 'già usato', run: async h => {
+      R.incanala--; trayApri(`${h.nome} innalza il simbolo sacro`);
+      const nm = nemiciVivi().filter(e => statM(e.tipo, 1).nonMorto);
+      if (!nm.length) trayRiga('Nessun non morto risponde al richiamo.', 'n');
+      for (const e of nm) { const s = rnd(20) + modE(e, 'sag'); const ok = s >= cdInc(h); trayRiga(`${esc(e.nome)}: TS ${s} → ${ok ? 'resiste' : '<b>scacciato!</b>'}`, 'n'); if (!ok) e.cond.scacciato = 1; }
+      log(`${h.nome} scaccia i non morti.`); await trayChiudi(); }});
+    add({n: 'Preservare la vita', sub: `distribuisci ${5 * L} PF tra i feriti`, tipo: 'a', bers: '-', dis: R.incanala ? '' : 'già usato', run: async h => {
+      R.incanala--; let pool = 5 * L; trayApri(`${h.nome}: Preservare la vita`);
+      for (const t of vivi().sort((a, b) => a.pf / a.pfMax - b.pf / b.pfMax)) { if (pool <= 0) break; const cap = Math.max(0, Math.floor(t.pfMax / 2) - Math.max(0, t.pf)); const v = Math.min(pool, cap); if (v > 0) { pool -= v; curaEroe(t, v); trayRiga(`${esc(t.nome)} +${v} PF`); } }
+      log(`${h.nome} infonde la vita nei compagni.`); await trayChiudi(); }});
+  }
+  if (cl === 'Paladino') {
+    add({n: 'Imposizione delle mani', sub: `riserva: ${R.mani} PF`, tipo: 'a', bers: 'a0', dis: R.mani > 0 ? '' : 'riserva vuota', run: async (h, [t]) => {
+      const v = Math.min(R.mani, t.pfMax - Math.max(0, t.pf)); R.mani -= v; trayApri(`${h.nome}: Imposizione delle mani`); curaEroe(t, v); trayRiga(`${esc(t.nome)} recupera <b>${v}</b> PF.`); log(`${h.nome} cura ${t.nome} di ${v} PF.`); await trayChiudi(); }});
+    if (L >= 3) add({n: 'Arma sacra', sub: `+${Math.max(0, mod(h, 'car'))} ai tiri per colpire fino a fine scontro`, tipo: 'b', bers: '-', dis: h.cond.armaSacra ? 'già attiva' : R.armaSacra ? '' : 'già usata', run: async h => { R.armaSacra--; h.cond.armaSacra = 1; toast('Arma sacra!'); }});
+  }
+  if (cl === 'Bardo') add({n: 'Ispirazione bardica', sub: `un compagno aggiunge 1d6 al prossimo tiro fallito · usi ${R.isp}`, tipo: 'b', bers: 'altro', dis: !altriInPiedi(h) ? 'nessun compagno' : R.isp ? '' : 'esaurita', run: async (h, [t]) => { R.isp--; t.cond.isp = 6; log(`${h.nome} ispira ${t.nome}.`); toast(`${t.nome} è ispirato!`); }});
+  if (cl === 'Druido' && L >= 2) add({n: 'Forma selvatica: lupo', sub: '11 PF temporanei e un morso (+4, 2d4+2)', tipo: 'b', bers: '-', dis: h.cond.lupo ? 'già lupo' : R.forma ? '' : 'esaurita', run: async h => { R.forma--; h.cond.lupo = 1; h.pft = Math.max(h.pft, 11); log(`${h.nome} diventa un lupo!`); toast('Forma selvatica!'); }});
+  if (h.cond.lupo) add({n: 'Torna alla tua forma', sub: 'perdi i PF temporanei del lupo', tipo: 'b', bers: '-', run: async h => { delete h.cond.lupo; h.pft = 0; }});
+  if (cl === 'Monaco') {
+    const mm = Math.max(mod(h, 'des'), mod(h, 'for')), colpo = {nome: 'Colpo senz\'armi', bonus: PB + mm, dadi: '1d4', mod: mm, tipo: 'contundente'};
+    add({n: 'Arti marziali: colpo senz\'armi', sub: T.attaccato ? `${sg(PB + mm)} · 1d4${sg(mm)}` : 'prima devi attaccare', tipo: 'b', bers: 'n', dis: T.attaccato ? '' : 'prima attacca', run: async (h, [e]) => { await colpisci(h, e, colpo); }});
+    if (L >= 2) {
+      add({n: 'Raffica di colpi', sub: `2 colpi senz'armi · 1 ki (${R.ki})`, tipo: 'b', bers: 'n', dis: !T.attaccato ? 'prima attacca' : R.ki ? '' : 'ki esaurito', run: async (h, [e]) => {
+        R.ki--; for (let i = 0; i < 2; i++) { const t = e.pf > 0 ? e : nemiciVivi()[0]; if (!t) break; await colpisci(h, t, Object.assign({}, colpo, {nome: `Raffica (${i + 1}/2)`, dopo: L >= 3 ? async t => { if (rnd(20) + modE(t, 'des') < cdKi(h)) { t.cond.prono = 1; trayRiga(`${esc(t.nome)} cade prono!`, 'n'); } } : null})); } }});
+      add({n: 'Pazienza', sub: `Schivata come azione bonus · 1 ki (${R.ki})`, tipo: 'b', bers: '-', dis: R.ki ? '' : 'ki esaurito', run: async h => { R.ki--; h.cond.schivata = 1; toast('Pazienza'); }});
+    }
+  }
+  if (cl === 'Stregone' && L >= 2) {
+    const m = slotMax(h);
+    add({n: 'Crea uno slot', sub: `2 punti stregoneria → slot di 1° (${R.punti} punti)`, tipo: 'b', bers: '-', dis: R.punti >= 2 ? (h.slot[0] >= m[0] ? 'slot già pieni' : '') : 'punti insufficienti', run: async h => { R.punti -= 2; h.slot[0]++; toast('Nuovo slot!'); }});
+    if (L >= 3) add({n: 'Incantesimo potenziato', sub: '1 punto: il prossimo incantesimo tira i danni due volte', tipo: 'l', bers: '-', dis: h.cond.potenziato ? 'già pronto' : R.punti ? '' : 'punti esauriti', run: async h => { R.punti--; h.cond.potenziato = 1; toast('Potenziato'); }});
+  }
+  if (h.specie === 'Dragonide') add({n: 'Soffio di fuoco', sub: `fino a 3 nemici · TS DES CD ${8 + PB + mod(h, 'cos')} · 2d6`, tipo: 'a', bers: 'area', area: 3, dis: R.soffio ? '' : 'già usato', run: async (h, ts) => { R.soffio--; await incantesimoTS(h, {n: 'Soffio di fuoco', ts: 'des', d: '2d6', t: 'fuoco', meta: 1, cdFissa: 8 + PB + mod(h, 'cos')}, ts, 0); }});
+  // azioni comuni
+  const b = S.borsa;
+  add({n: 'Schivata', sub: 'i nemici attaccano con svantaggio fino al tuo turno', tipo: 'a', bers: '-', run: async h => { h.cond.schivata = 1; log(`${h.nome} si mette in guardia.`); }});
+  if (nEroi() > 1) add({n: 'Aiutare', sub: 'un compagno ha vantaggio al prossimo attacco', tipo: 'a', bers: 'altro', run: async (h, [t]) => { t.cond.aiutato = 1; log(`${h.nome} apre la guardia del nemico per ${t.nome}.`); }});
+  add({n: 'Pozione di guarigione', sub: `2d4+2 PF · ne avete ${b.pozioni}`, tipo: 'a', bers: 'a0', dis: b.pozioni ? '' : 'finite', run: async (h, [t]) => { b.pozioni--; await curaCon(h, t, '2d4', 2, 'Pozione'); }});
+  if (b.acqua) add({n: 'Lanciare acqua santa', sub: `${sg(PB + mod(h, 'des'))} · 2d6 radiosi contro non morti · ne avete ${b.acqua}`, tipo: 'a', bers: 'n', run: async (h, [e]) => {
+    b.acqua--; const nm = statM(e.tipo, 1).nonMorto; await colpisci(h, e, {nome: 'Acqua santa', bonus: PB + mod(h, 'des'), dadi: nm ? '2d6' : '0', tipo: 'radioso', dist: 1, magia: 1}); }});
+  if (b.pergamena) add({n: 'Leggere la pergamena di luce', sub: 'tutti i non morti: TS COS CD 13 · 3d8 radiosi', tipo: 'a', bers: '-', dis: nemiciVivi().some(e => statM(e.tipo, 1).nonMorto) ? '' : 'nessun non morto', run: async h => {
+    b.pergamena--; await incantesimoTS(h, {n: 'Pergamena di luce sacra', ts: 'cos', d: '3d8', t: 'radioso', meta: 1, cdFissa: 13}, nemiciVivi().filter(e => statM(e.tipo, 1).nonMorto), 0); }});
+  if (S.eroi.some(x => !x.morto && x.pf <= 0 && !x.morte.stabile)) add({n: 'Stabilizzare un compagno', sub: 'Medicina CD 10', tipo: 'a', bers: 'giu', run: async (h, [t]) => {
+    trayApri(`${h.nome} soccorre ${t.nome}`); const r = await tiroD20(h, {lbl: 'Medicina', bonus: bonusAbil(h, 'Medicina'), cd: 10, tipo: 'prova'}); if (r.ok) { t.morte.stabile = true; trayRiga(`${esc(t.nome)} è stabile.`); } await trayChiudi(); }});
+  return out;
+}
+const cdKi = h => 8 + PB + mod(h, 'sag');
+function bersagliValidi(h, a) {
+  if (a.bers === 'n' || a.bers === 'area') return nemiciVivi();
+  if (a.bers === 'a') return inPiedi();
+  if (a.bers === 'a0') return vivi();
+  if (a.bers === 'altro') return inPiedi().filter(x => x.id !== h.id);
+  if (a.bers === 'giu') return vivi().filter(x => x.pf <= 0 && !x.morte.stabile);
+  return [];
+}
+async function eseguiAzione(h, a, bersagli) {
+  const T = S.comb.turno;
+  UI.busy = true; UI.pending = null;
+  if (a.tipo === 'a') T.azione = false; else if (a.tipo === 'b') T.bonus = false;
+  render();
+  try { await a.run(h, bersagli); } catch (err) { console.error(err); }
+  UI.busy = false;
+  if (controllaFine()) { salva(); render(); return; }
+  // se l'eroe non può più fare nulla, il turno passa da solo
+  const resta = azioniEroe(h).filter(x => !x.dis && ((x.tipo === 'a' && T.azione) || (x.tipo === 'b' && T.bonus) || (x.tipo === 'l' && x.n === 'Azione impetuosa')));
+  if (h.pf <= 0 || (!T.azione && !resta.length)) { await sleep(250); return fineTurno(); }
+  salva(); render();
+}
+
+/* =========================================================
+   L'AVVENTURA · Il Lume di Pietrafonda (originale, livelli 1-3)
+   {plurale|singolare}: il testo si adatta a 1 o più eroi
+   ========================================================= */
+const HUB = [
+  {t: 'Visitare la cappella di San Vigilio', vai: 'cappella', se: S => !S.flag.cappella},
+  {t: 'Entrare nella taverna «Il Corvo Zoppo»', vai: 'taverna', se: S => !(S.flag.gaspare && S.flag.oste)},
+  {t: 'Passare alla bottega di Nonna Fiora', vai: 'mercato'},
+  {t: 'Mettersi in cammino sulla Strada Vecchia', vai: 'strada', nota: 'si parte'}
+];
+const NODI = {
+  inizio: {titolo: 'Pietrafonda', img: 'cover', testo: `
+<p>Pietrafonda è un pugno di case di pietra grigia stretto tra il fiume Lento e i colli. Da duecento anni, nella cappella sulla piazza, arde il Lume di San Vigilio: una lanterna d'ottone che, dicono i vecchi, tiene i morti nelle loro tombe.</p>
+<p>Tre notti fa il Lume è stato rubato. Da allora la nebbia sale dal fiume anche a mezzogiorno, i cani ululano verso i colli e due pastori non sono tornati dai pascoli alti.</p>
+<p>La sindaca, Ottavia Brenna, {vi|ti} aspetta sotto il portico del municipio. «Cento monete d'oro, se {riportate|riporti} il Lume prima della luna nuova. Le orme dei ladri salgono verso la Strada Vecchia, quella che porta alle rovine dell'abbazia di San Vigilio. Nessuno ci va più da quando ero bambina.»</p>
+<p class="muted">Prima di partire {potete|puoi} chiedere in giro e fare provviste.</p>`, scelte: HUB},
+  piazza: {titolo: 'La piazza', img: 'cover', testo: `<p>La piazza di Pietrafonda è silenziosa. Qualcuno chiude le imposte al {vostro|tuo} passaggio; una bambina {vi|ti} guarda da una finestra stringendo una candela.</p>`, scelte: HUB},
+
+  cappella: {titolo: 'La cappella di San Vigilio', testo: `
+<p>La cappella odora di cera fredda. Sull'altare, il gancio d'ottone dove pendeva il Lume è vuoto; sul pavimento qualcuno ha tracciato con la cenere un cerchio spezzato.</p>
+<p>Madre Ilde, la vecchia sacerdotessa, {vi|ti} osserva da sotto il velo. «Sapete leggere i segni? Io sono troppo vecchia per capirli.»</p>`,
+    scelte: [{t: 'Studiare il cerchio di cenere', prova: {abil: ['Religione', 'Arcano'], cd: 12, modo: 'uno', ok: 'cappella_ok', ko: 'cappella_ko'}}]},
+  cappella_ok: {titolo: 'Il cerchio spezzato', entra: S => { S.flag.cappella = 1; S.flag.benedetti = 1; S.borsa.acqua += 2; }, testo: `
+<p>Il cerchio spezzato è il segno dei Figli della Cenere, un culto che venera la fine di ogni fiamma. Credono che, spento l'ultimo lume consacrato, i morti dell'abbazia si alzeranno per servirli.</p>
+<p>Madre Ilde impallidisce, poi {vi|ti} mette in mano due fiale d'acqua santa. «Contro i morti brucia più del fuoco.» Traccia un segno sulla {vostra|tua} fronte: la sua benedizione {vi|ti} accompagnerà nell'ultima battaglia.</p>
+<p class="muted">Ottenuto: 2 fiale di acqua santa · Benedizione di Madre Ilde.</p>`, scelte: [{t: 'Tornare in piazza', vai: 'piazza'}]},
+  cappella_ko: {titolo: 'Segni muti', entra: S => { S.flag.cappella = 1; S.borsa.acqua += 1; }, testo: `
+<p>I segni restano muti. Madre Ilde sospira: «Chi l'ha preso non voleva rubare una lanterna. Voleva spegnere una luce. Per i morti è la stessa cosa.» {Vi|Ti} dà una fiala d'acqua santa e torna alle sue preghiere.</p>
+<p class="muted">Ottenuto: 1 fiala di acqua santa.</p>`, scelte: [{t: 'Tornare in piazza', vai: 'piazza'}]},
+
+  taverna: {titolo: 'Il Corvo Zoppo', testo: S => `
+<p>Nella taverna la paura parla a bassa voce. Al bancone, l'oste Bastiano asciuga lo stesso boccale da un'ora.</p>
+${S.flag.gaspare ? '' : '<p>A un tavolo d\'angolo, Gaspare Mezzadente, un carrettiere grosso come un armadio, pianta il gomito sul legno: «Chi mi batte a braccio di ferro si prende dieci monete. Chi perde ne paga cinque!»</p>'}`,
+    scelte: [
+      {t: 'Sfidare Gaspare a braccio di ferro', se: S => !S.flag.gaspare, prova: {abil: ['Atletica'], cd: 13, modo: 'uno', ok: 'gaspare_ok', ko: 'gaspare_ko'}},
+      {t: 'Parlare con l\'oste Bastiano', se: S => !S.flag.oste, prova: {abil: ['Persuasione', 'Intuizione'], cd: 12, modo: 'uno', ok: 'oste_ok', ko: 'oste_ko'}},
+      {t: 'Tornare in piazza', vai: 'piazza'}]},
+  gaspare_ok: {titolo: 'Il braccio di Gaspare', entra: S => { S.flag.gaspare = 1; S.borsa.oro += 10; }, testo: `
+<p>Il braccio di Gaspare cede con uno schiocco e la taverna esplode in un applauso. Lui ride, paga, e si sporge sul tavolo: «Sulla Strada Vecchia ci sono i banditi di Rocca la Rossa, accampati alla fornace abbandonata. Qualcuno li ha pagati con monete così vecchie che nessuno ne riconosce il conio.»</p>
+<p class="muted">Ottenuto: 10 monete d'oro.</p>`, scelte: [{t: 'Restare nella taverna', vai: 'taverna'}, {t: 'Tornare in piazza', vai: 'piazza'}]},
+  gaspare_ko: {titolo: 'Il braccio di Gaspare', entra: S => { S.flag.gaspare = 1; S.borsa.oro = Math.max(0, S.borsa.oro - 5); }, testo: `
+<p>Il tavolo trema, poi il braccio finisce schiacciato sul legno tra le risate. Gaspare intasca le monete, ma non è cattivo: «Ascoltate un consiglio gratis. Sulla Strada Vecchia ci sono i banditi di Rocca la Rossa. Pagati bene, dicono, e con oro vecchio.»</p>
+<p class="muted">Perso: 5 monete d'oro.</p>`, scelte: [{t: 'Restare nella taverna', vai: 'taverna'}, {t: 'Tornare in piazza', vai: 'piazza'}]},
+  oste_ok: {titolo: 'Il sentiero dei carbonai', entra: S => { S.flag.oste = 1; S.flag.sentiero = 1; }, testo: `
+<p>Bastiano posa il boccale. «I pastori scomparsi? Sono saliti dal sentiero dei carbonai: lascia la Strada Vecchia al ponte rotto e passa sopra la vecchia fornace. Chi lo conosce arriva alle rovine senza farsi vedere.» Disegna il percorso col dito bagnato sul bancone.</p>
+<p class="muted">Ora {conoscete|conosci} il sentiero dei carbonai.</p>`, scelte: [{t: 'Restare nella taverna', vai: 'taverna'}, {t: 'Tornare in piazza', vai: 'piazza'}]},
+  oste_ko: {titolo: 'Bocca cucita', entra: S => { S.flag.oste = 1; }, testo: `
+<p>Bastiano scuote la testa. «Io non so niente e non voglio sapere niente.» Ma mentre {vi voltate|ti volti} borbotta, senza guardar{vi|ti}: «State lontani dalla fornace.»</p>`, scelte: [{t: 'Restare nella taverna', vai: 'taverna'}, {t: 'Tornare in piazza', vai: 'piazza'}]},
+
+  mercato: {titolo: 'La bottega di Nonna Fiora', testo: S => `
+<p>Tra mazzi di erbe appesi ad asciugare, Nonna Fiora vende rimedi a chi parte per i colli. «Per chi va a riprendere il Lume, prezzo di favore.»</p>
+<p>Nella borsa della compagnia: <b>${S.borsa.oro} monete d'oro</b>.</p>`,
+    scelte: [
+      {t: 'Comprare una pozione di guarigione', nota: '25 mo', resta: 1, ok: S => S.borsa.oro >= 25, fx: S => { S.borsa.oro -= 25; S.borsa.pozioni++; toast('Pozione acquistata'); }},
+      {t: 'Comprare una fiala di acqua santa', nota: '15 mo', resta: 1, ok: S => S.borsa.oro >= 15, fx: S => { S.borsa.oro -= 15; S.borsa.acqua++; toast('Acqua santa acquistata'); }},
+      {t: 'Tornare in piazza', vai: 'piazza'}]},
+
+  strada: {titolo: 'La Strada Vecchia', testo: S => `
+<p>La Strada Vecchia sale tra castagni scuri e muretti crollati. La nebbia si fa più fitta a ogni curva; i corvi tacciono al {vostro|tuo} passaggio.</p>
+${S.flag.sentiero ? '<p>Al ponte rotto, il sentiero dei carbonai si arrampica a sinistra, proprio come ha detto Bastiano.</p>' : '<p>Al ponte rotto la strada piega verso est. A sinistra, il bosco sale ripido verso i colli.</p>'}`,
+    scelte: [
+      {t: 'Prendere il sentiero dei carbonai', se: S => S.flag.sentiero, vai: 'sentiero'},
+      {t: 'Proseguire sulla strada', vai: 'imboscata'},
+      {t: 'Tagliare per il bosco', prova: {abil: ['Sopravvivenza'], cd: 12, modo: 'uno', ok: 'bosco_ok', ko: 'bosco_ko'}}]},
+  sentiero: {titolo: 'Il sentiero dei carbonai', entra: S => { S.flag.dallalto = 1; }, testo: `
+<p>Il sentiero è stretto e coperto di aghi di pino. Passa tra vecchie piazzole nere di carbone e non incontra anima viva. Al tramonto {vedete|vedi}, più in basso, il fumo di un accampamento attorno a un cono di mattoni: la fornace.</p>`,
+    scelte: [{t: 'Accamparsi per la notte tra le rocce', vai: 'bivacco'}]},
+  bosco_ok: {titolo: 'Tra gli alberi', entra: S => { S.flag.dallalto = 1; }, testo: `
+<p>Seguendo un vecchio canale di scolo e le piste dei cinghiali, {sbucate|sbuchi} su un costone. Più in basso, tra la nebbia, fuma un accampamento attorno a un cono di mattoni: la fornace.</p>`,
+    scelte: [{t: 'Accamparsi per la notte tra le rocce', vai: 'bivacco'}]},
+  bosco_ko: {titolo: 'Il bosco si chiude', testo: `
+<p>Il bosco si chiude attorno a {voi|te}: rovi, tronchi caduti, la stessa roccia muschiosa per la terza volta. Poi un grugnito, e lo schianto di rami spezzati. Un cinghiale irto di setole esce dal folto, a testa bassa.</p>`,
+    scelte: [{t: 'Combattere!', combat: 'cinghiale', vinto: 'dopo_cinghiale'}]},
+  dopo_cinghiale: {titolo: 'Cena nel bosco', entra: S => { S.flag.dallalto = 1; }, testo: `
+<p>Il cinghiale crolla tra le felci. Ritrovata la pista, {sbucate|sbuchi} su un costone: più in basso fuma un accampamento attorno a un cono di mattoni. Almeno stasera non si mangerà pane secco.</p>`,
+    scelte: [{t: 'Accamparsi per la notte tra le rocce', vai: 'bivacco'}]},
+
+  imboscata: {titolo: 'Un odore di fumo spento', testo: `
+<p>Un ramo spezzato di fresco. Un odore di fumo spento. La strada qui si stringe tra due scarpate, il posto perfetto per un agguato.</p>`,
+    scelte: [{t: 'Guardarsi intorno con attenzione', prova: {abil: ['Percezione'], cd: 13, modo: 'gruppo', ok: 'imboscata_vista', ko: 'imboscata_sorpresa'}}]},
+  imboscata_vista: {titolo: 'Agguato scoperto', testo: `
+<p>{Vedete|Vedi} il luccichio di una balestra tra le felci prima che i banditi siano pronti. Sono ancora acquattati: se {colpite|colpisci} adesso, li {prendete|prendi} alla sprovvista.</p>`,
+    scelte: [
+      {t: 'Attaccare per primi', combat: 'imboscata', vinto: 'dopo_imboscata', sorpresa: 'eroi'},
+      {t: 'Gridare che li avete visti e intimare la resa', prova: {abil: ['Intimidire', 'Persuasione'], cd: 14, modo: 'uno', ok: 'resa', ko: 'imboscata_lotta'}}]},
+  imboscata_lotta: {titolo: 'Niente da fare', testo: `<p>Una risata dalle felci. «Siete voi a essere circondati, viandanti!» I banditi escono allo scoperto con le armi in pugno.</p>`,
+    scelte: [{t: 'Combattere!', combat: 'imboscata', vinto: 'dopo_imboscata'}]},
+  imboscata_sorpresa: {titolo: 'Agguato!', testo: `
+<p>Il primo dardo di balestra fischia a un palmo dalla {vostra|tua} testa. «Fermi lì! La strada è chiusa!» I banditi saltano giù dalla scarpata.</p>`,
+    scelte: [{t: 'Difendersi!', combat: 'imboscata', vinto: 'dopo_imboscata', sorpresa: 'nemici'}]},
+  resa: {titolo: 'La resa', entra: S => { S.flag.ordine = 1; }, testo: `
+<p>Le felci restano immobili, poi una balestra cade a terra. Un bandito ossuto alza le mani: «Calma! Siamo pagati per fermare chi sale all'abbazia, non per morire.» Prima di fuggire nel bosco butta a terra un foglio: un ordine firmato con una sola lettera, <i>M.</i></p>`,
+    scelte: [{t: 'Proseguire fino al casale in rovina e accamparsi', vai: 'bivacco'}]},
+  dopo_imboscata: {titolo: 'Strada libera', entra: S => { S.borsa.oro += 6 * nEroi(); S.borsa.pozioni += 1; S.flag.ordine = 1; }, testo: `
+<p>L'ultimo bandito cade nel fango. Nelle loro tasche {trovate|trovi} qualche moneta, una pozione e un ordine scritto a carboncino: <i>«Fermate chiunque salga all'abbazia. Il resto della paga alla fornace. — M.»</i></p>
+<p class="muted">Ottenuto: monete d'oro e 1 pozione di guarigione.</p>`,
+    scelte: [{t: 'Proseguire fino al casale in rovina e accamparsi', vai: 'bivacco'}]},
+
+  bivacco: {titolo: 'Notte tra le rovine', entra: S => { riposoLungo(); saliLivello(2); }, testo: `
+<p>Tra i muri anneriti di un casale {accendete|accendi} un fuoco basso. La notte è lunga e piena di rumori: lontano, verso l'abbazia, suona una campana che nessuno tira più da un secolo.</p>
+<p>All'alba {vi sentite|ti senti} {diversi|diverso}: le prove di ieri hanno lasciato il segno. <b>{Salite|Sali} al 2° livello.</b></p>`,
+    scelte: [{t: 'Scendere verso la fornace', vai: 'fornace', se: S => !S.flag.dallalto}, {t: 'Spiare la fornace dall\'alto', vai: 'fornace_alto', se: S => S.flag.dallalto}]},
+
+  fornace: {titolo: 'La fornace abbandonata', img: 'bandit-captain', testo: `
+<p>La vecchia fornace è un cono di mattoni crepati. Attorno, tende rattoppate e un fuoco che fuma. Seduta su una botte, una donna dai capelli color ruggine affila una scimitarra: Rocca la Rossa. I suoi uomini {vi|ti} hanno già {visti|visto}.</p>
+<p>«Ancora eroi di villaggio», sospira Rocca. «Il monaco ha pagato bene perché nessuno passi. Dammi un buon motivo per non guadagnarmi quei soldi.»</p>`,
+    scelte: [
+      {t: 'Convincerla che il monaco la sta usando', prova: {abil: ['Persuasione', 'Inganno'], cd: 14, modo: 'uno', ok: 'patto', ko: 'scontro_fornace'}},
+      {t: 'Minacciarla', prova: {abil: ['Intimidire'], cd: 15, modo: 'uno', ok: 'patto', ko: 'scontro_fornace'}},
+      {t: 'Sfoderare le armi', combat: 'fornace', vinto: 'fornace_vinta'}]},
+  fornace_alto: {titolo: 'La fornace, dall\'alto', img: 'bandit-captain', testo: `
+<p>Dal costone {vedete|vedi} tutto il campo: le tende rattoppate, il fuoco, la sentinella che sonnecchia. Su una botte siede una donna dai capelli color ruggine, Rocca la Rossa, capo dei banditi. Accanto a lei, un forziere aperto pieno di monete.</p>`,
+    scelte: [
+      {t: 'Aggirare il campo senza farsi vedere', prova: {abil: ['Furtività'], cd: 12, modo: 'gruppo', ok: 'aggirata', ko: 'scoperti'}},
+      {t: 'Scendere a parlare con Rocca', prova: {abil: ['Persuasione', 'Inganno', 'Intimidire'], cd: 12, modo: 'uno', ok: 'patto', ko: 'scontro_fornace'}},
+      {t: 'Piombare sul campo dall\'alto', combat: 'fornace', vinto: 'fornace_vinta', sorpresa: 'eroi'}]},
+  scoperti: {titolo: 'Scoperti!', testo: `<p>Un sasso rotola giù per il pendio. La sentinella si sveglia di colpo e dà l'allarme; Rocca la Rossa è già in piedi, la scimitarra in pugno. «Guarda guarda. Topi sul tetto.»</p>`,
+    scelte: [{t: 'Provare a parlare', prova: {abil: ['Persuasione', 'Inganno'], cd: 14, modo: 'uno', ok: 'patto', ko: 'scontro_fornace'}}, {t: 'Combattere!', combat: 'fornace', vinto: 'fornace_vinta'}]},
+  scontro_fornace: {titolo: 'Sbagliato', testo: `<p>Rocca scuote la testa e si alza dalla botte. «Risposta sbagliata.» I banditi si stringono attorno a {voi|te}.</p>`,
+    scelte: [{t: 'Combattere!', combat: 'fornace', vinto: 'fornace_vinta'}]},
+  aggirata: {titolo: 'Ombre tra le tende', entra: S => { S.borsa.oro += 30; S.flag.oroAntico = 1; }, testo: `
+<p>{Scivolate|Scivoli} tra le tende come ombre. Passando dietro la fornace {afferrate|afferri} un sacchetto dal forziere: dentro, monete antiche col sigillo della lanterna di San Vigilio. Il monaco ha pagato i banditi con l'oro delle cripte.</p>
+<p class="muted">Ottenuto: 30 monete d'oro antiche.</p>`,
+    scelte: [{t: 'Salire verso l\'abbazia', vai: 'abbazia'}]},
+  patto: {titolo: 'Il patto con Rocca', img: 'bandit-captain', entra: S => { S.flag.mappa = 1; }, testo: `
+<p>Rocca {vi|ti} fissa a lungo, poi ride. «Il monaco si fa chiamare Fratello Malvo. Mi ha pagato con l'oro dei morti, e l'oro dei morti porta sfortuna. Lo sapevo.»</p>
+<p>{Vi|Ti} lancia una pergamena arrotolata: una mappa dell'abbazia, con un pozzo segnato in rosso. «Da lì si scende nelle cripte senza passare dal portone. Il portone ha un guardiano che non dorme mai.» Poi fischia ai suoi uomini: si smonta il campo.</p>
+<p class="muted">Ottenuta: la mappa di Rocca.</p>`,
+    scelte: [{t: 'Salire verso l\'abbazia', vai: 'abbazia'}]},
+  fornace_vinta: {titolo: 'La resa di Rocca', img: 'bandit-captain', entra: S => { S.borsa.oro += 40; S.borsa.pozioni += 1; S.flag.mappa = 1; }, testo: `
+<p>Rocca la Rossa cade in ginocchio e getta lontano la scimitarra. «Basta! Basta. Non vale la paga.» Mentre i superstiti fuggono nel bosco, {vi|ti} indica una pergamena nella sua tenda: una mappa dell'abbazia, con un pozzo segnato in rosso. «Il monaco si chiama Malvo. Da quel pozzo si scende nelle cripte. Ora lasciatemi andare.»</p>
+<p class="muted">Ottenuto: 40 monete d'oro, 1 pozione, la mappa di Rocca.</p>`,
+    scelte: [{t: 'Salire verso l\'abbazia', vai: 'abbazia'}]},
+
+  abbazia: {titolo: 'Le rovine di San Vigilio', entra: S => { riposoBreve(); }, testo: S => `
+<p>L'abbazia sorge su uno sperone di roccia, mezza divorata dall'edera. Il campanile è spezzato a metà; il portone di bronzo invece è intatto e socchiuso, come se qualcuno {vi|ti} aspettasse. Sul lato est, un muro crollato lascia intravedere il chiostro, dove fluttuano piccole luci azzurre.</p>
+<p class="muted">{Riposate|Riposi} un'ora all'ombra del campanile prima di entrare (riposo breve).</p>
+${S.flag.mappa ? '<p>Sulla mappa di Rocca, un pozzo nel cortile delle cucine porta dritto alle cripte.</p>' : ''}`,
+    scelte: [
+      {t: 'Entrare dal portone', vai: 'sala_guardia'},
+      {t: 'Passare dal chiostro delle luci', vai: 'chiostro'},
+      {t: 'Calarsi nel pozzo segnato sulla mappa', se: S => S.flag.mappa, vai: 'pozzo'}]},
+  sala_guardia: {titolo: 'La sala d\'ingresso', img: 'animated-armor', testo: `
+<p>La sala d'ingresso è vuota e polverosa, a parte un'armatura completa appoggiata a una lancia, davanti alla porta delle scale. Ha l'elmo chino, come un soldato che dorme in piedi. Non c'è polvere su di lei.</p>`,
+    scelte: [
+      {t: 'Esaminare l\'armatura', prova: {abil: ['Indagare', 'Arcano'], cd: 13, modo: 'uno', ok: 'armatura_scoperta', ko: 'armatura_sveglia'}},
+      {t: 'Passarle accanto in silenzio', vai: 'armatura_sveglia'}]},
+  armatura_scoperta: {titolo: 'Il guardiano', img: 'animated-armor', testo: `
+<p>Una runa incisa sul pettorale pulsa debolmente, e le giunture sono unte di fresco: è un guardiano animato, in attesa. {Avete|Hai} il vantaggio della sorpresa.</p>`,
+    scelte: [{t: 'Colpire per primi', combat: 'armatura', vinto: 'dopo_armatura', sorpresa: 'eroi'}]},
+  armatura_sveglia: {titolo: 'Il guardiano', img: 'animated-armor', testo: `
+<p>Un cigolio di metallo. L'elmo si solleva lentamente: dentro non c'è nessuno. L'armatura abbassa la lancia e sbarra la strada.</p>`,
+    scelte: [{t: 'Combattere!', combat: 'armatura', vinto: 'dopo_armatura'}]},
+  dopo_armatura: {titolo: 'Il medaglione', entra: S => { S.flag.medaglione = 1; }, testo: `
+<p>L'armatura crolla in un mucchio di ferraglia. Tra i pezzi, appeso a un gancio dentro il pettorale, c'è un medaglione d'argento con la lanterna di San Vigilio.</p>
+<p class="muted">Ottenuto: il medaglione dell'abate.</p>`,
+    scelte: [{t: 'Scendere le scale', vai: 'scale'}]},
+  chiostro: {titolo: 'Il chiostro delle luci', img: 'will-o-wisp', testo: `
+<p>Nel chiostro allagato, luci azzurre danzano sull'acqua scura. Cantano con voci sottili, e le voci sono quelle dei pastori scomparsi: «Venite… venite a vedere…»</p>`,
+    scelte: [{t: 'Resistere al richiamo e attraversare', prova: {abil: ['ts:sag'], cd: 12, modo: 'tutti', ok: 'chiostro_ok', ko: 'chiostro_ko', koEroe: h => { const v = rnd(6) + rnd(6); danniFuori(h, v); return `${h.nome} finisce nell'acqua gelida (${v} danni).`; }}}]},
+  chiostro_ok: {titolo: 'Oltre le luci', entra: S => { S.borsa.pergamena++; }, testo: `
+<p>{Stringete|Stringi} i denti e le voci si spengono, deluse. Sul fondo della vasca, nell'acqua bassa, brilla un astuccio di piombo: dentro c'è una pergamena con una preghiera di luce, scritta in oro.</p>
+<p class="muted">Ottenuta: pergamena di luce sacra (si usa in combattimento contro i non morti).</p>`,
+    scelte: [{t: 'Raggiungere le scale delle cripte', vai: 'scale'}]},
+  chiostro_ko: {titolo: 'Acqua gelida', entra: S => { S.borsa.pergamena++; }, testo: `
+<p>Le luci {vi|ti} attirano nell'acqua gelida, che brucia come fuoco. Annaspando, le dita {vi|ti} si chiudono su qualcosa di duro: un astuccio di piombo con dentro una pergamena scritta in oro. Le luci si spengono, deluse.</p>
+<p class="muted">Ottenuta: pergamena di luce sacra (si usa in combattimento contro i non morti).</p>`,
+    scelte: [{t: 'Raggiungere le scale delle cripte', vai: 'scale'}]},
+  scale: {titolo: 'La scala a chiocciola', img: 'swarm-of-rats', testo: `
+<p>Una scala a chiocciola scende nel buio. L'aria sa di muffa e di qualcos'altro, caldo e vivo: un fruscio che sale dai gradini, mille unghiette sulla pietra.</p>`,
+    scelte: [
+      {t: 'Spaventare i topi con il fuoco e il rumore', prova: {abil: ['Natura', 'Addestrare animali', 'Intimidire'], cd: 13, modo: 'uno', ok: 'topi_via', ko: 'topi'}},
+      {t: 'Scendere con le armi in pugno', vai: 'topi'}]},
+  topi: {titolo: 'La marea di topi', img: 'swarm-of-rats', testo: `<p>La marea di topi risale i gradini e {vi|ti} travolge.</p>`,
+    scelte: [{t: 'Combattere!', combat: 'topi', vinto: 'cripta'}]},
+  topi_via: {titolo: 'Via libera', testo: `<p>Al primo lampo e al primo urlo, la marea di topi si spezza e sparisce nelle crepe dei muri. Il fruscio si allontana. La strada per le cripte è libera.</p>`,
+    scelte: [{t: 'Entrare nelle cripte', vai: 'cripta'}]},
+  pozzo: {titolo: 'Il pozzo delle cucine', entra: S => { S.flag.retro = 1; }, testo: `
+<p>La corda scende per dieci braccia nel buio umido. In fondo, un cunicolo stretto porta a una grata arrugginita che si apre senza un rumore: {siete|sei} dentro le cripte, alle spalle dei sarcofagi.</p>
+<p>Davanti a {voi|te}, i morti si stanno svegliando, ma guardano dall'altra parte.</p>`,
+    scelte: [{t: 'Colpire alle spalle', combat: 'cripta', vinto: 'porta', sorpresa: 'eroi'}]},
+  cripta: {titolo: 'Le cripte dei monaci', testo: `
+<p>Un corridoio di nicchie scavate nella roccia, ognuna con le sue ossa. Al {vostro|tuo} passaggio le ossa cominciano a muoversi: scheletri si alzano dalle nicchie stringendo spade arrugginite, e qualcosa di più pesante si trascina fuori da un sarcofago.</p>`,
+    scelte: [{t: 'Combattere!', combat: 'cripta', vinto: 'porta'}]},
+  porta: {titolo: 'La porta dell\'enigma', testo: `
+<p>In fondo alle cripte c'è una porta di pietra senza maniglia. Sopra, un'iscrizione consumata:</p>
+<p style="text-align:center;font-size:20px"><i>«Più cresco, meno vedi.<br>Mi scaccia una sola fiammella.»</i></p>`,
+    scelte: [
+      {t: 'Rispondere: «Il buio»', vai: 'porta_aperta'},
+      {t: 'Rispondere: «La nebbia»', vai: 'porta_trappola'},
+      {t: 'Rispondere: «La paura»', vai: 'porta_trappola'},
+      {t: 'Appoggiare il medaglione dell\'abate sulla porta', se: S => S.flag.medaglione, vai: 'porta_aperta'}]},
+  porta_trappola: {titolo: 'Click', testo: `<p>Click. Nelle fessure del muro qualcosa scatta: una pioggia di dardi sibila nel corridoio!</p>`,
+    scelte: [{t: 'Schivare i dardi', prova: {abil: ['ts:des'], cd: 12, modo: 'tutti', ok: 'porta_aperta', ko: 'porta_aperta', koEroe: h => { const v = rnd(6) + rnd(6); danniFuori(h, v); return `${h.nome} è colpito dai dardi (${v} danni).`; }}}]},
+  porta_aperta: {titolo: 'La porta si apre', testo: `<p>La pietra scorre di lato con un sospiro di polvere. Oltre, una luce calda: l'unica, in tutta l'abbazia.</p>`,
+    scelte: [{t: 'Entrare', vai: 'abate'}]},
+  abate: {titolo: 'La cappella dell\'abate', img: 'ghost', entra: S => {
+      const morti = S.eroi.filter(h => h.morto); morti.forEach(h => { h.morto = false; h.pf = 1; h.morte = {s: 0, f: 0}; }); S.flag.risorti = morti.map(h => h.nome);
+      riposoBreve(); saliLivello(3); }, testo: S => `
+<p>Oltre la porta c'è una piccola cappella intatta. Una lampada a olio si accende da sola, e accanto all'altare prende forma una figura trasparente in saio: l'abate Vigilio, morto da duecento anni.</p>
+<p>«Il Lume teneva quieti i miei confratelli. Malvo lo ha corrotto con la cenere: ora arde nero, e li chiama. Riposate qui. La mia luce basterà ancora per un poco.»</p>
+${S.flag.risorti && S.flag.risorti.length ? `<p>L'abate tende la mano sopra ${esc(S.flag.risorti.join(' e '))}: un respiro, poi un altro. <b>Chi era caduto torna tra i vivi.</b></p>` : ''}
+<p><b>Riposo breve. {Salite|Sali} al 3° livello.</b></p>`,
+    scelte: [{t: 'Chiedere all\'abate come fermare Malvo', prova: {abil: ['Religione', 'Persuasione'], cd: 13, modo: 'uno', ok: 'abate_ok', ko: 'abate_ko'}}]},
+  abate_ok: {titolo: 'Il nome dell\'abate', img: 'ghost', entra: S => { S.flag.debolezza = 1; }, testo: `
+<p>«Malvo si protegge con uno scudo di fede rubata, la mia. Quando entrerete, pronunciate il mio nome: Vigilio. Quello scudo tornerà a me.» La figura sorride, e si scioglie nella luce della lampada.</p>`,
+    scelte: [{t: 'Scendere alla sala capitolare', vai: 'sala'}]},
+  abate_ko: {titolo: 'Una voce che svanisce', img: 'ghost', testo: `
+<p>L'abate parla, ma la sua voce si sfilaccia come fumo: «…lo scudo… il mio nome…» Poi la figura svanisce, e resta solo la lampada.</p>`,
+    scelte: [{t: 'Scendere alla sala capitolare', vai: 'sala'}]},
+  sala: {titolo: 'La sala capitolare', img: 'cultist-fanatic', testo: S => `
+<p>Nella sala capitolare cento candele nere bruciano senza fare luce. Al centro, Fratello Malvo, magro e calvo nel saio grigio, tiene sollevato il Lume di San Vigilio: dentro la lanterna la fiamma è nera, e pulsa come un cuore.</p>
+<p>«Siete in ritardo», dice senza voltarsi. «Quando l'ultima scintilla si spegnerà, l'abbazia avrà di nuovo i suoi monaci. Obbedienti, questa volta.»</p>
+${S.flag.debolezza ? '<p>{Gridate|Gridi} il nome di Vigilio. Lo scudo di luce grigia attorno a Malvo si incrina e si spegne: il monaco barcolla.</p>' : '<p>Una luce grigia avvolge Malvo come un mantello: uno scudo di fede rubata.</p>'}`,
+    scelte: [
+      {t: 'Attaccare subito', combat: 'finale', vinto: 'vittoria'},
+      {t: 'Distrarlo con le parole per prenderlo alla sprovvista', prova: {abil: ['Inganno', 'Persuasione', 'Intrattenere'], cd: 15, modo: 'uno', ok: 'sala_sorpresa', ko: 'sala_furia'}}]},
+  sala_sorpresa: {titolo: 'Un attimo di esitazione', img: 'cultist-fanatic', testo: `<p>Malvo si volta per rispondere, e in quell'istante di superbia abbassa la guardia. È il momento!</p>`,
+    scelte: [{t: 'Colpire!', combat: 'finale', vinto: 'vittoria', sorpresa: 'eroi'}]},
+  sala_furia: {titolo: 'Niente parole', img: 'cultist-fanatic', testo: `<p>«Le parole sono per i vivi», sibila Malvo, e i suoi accoliti sfoderano le lame.</p>`,
+    scelte: [{t: 'Combattere!', combat: 'finale', vinto: 'vittoria'}]},
+  vittoria: {titolo: 'Il Lume nero', testo: `
+<p>Fratello Malvo crolla tra le candele nere, che si spengono tutte insieme con un sospiro. Il Lume rotola sul pavimento. La fiamma nera trema, si contrae, sembra respirare.</p>
+<p>{Sentite|Senti} il suo potere: freddo, obbediente. Basterebbe una parola per tenerlo così. Tocca a {voi|te} decidere.</p>`,
+    scelte: [
+      {t: 'Pregare San Vigilio e riaccendere il Lume', vai: 'fine_luce'},
+      {t: 'Versare l\'acqua santa sulla fiamma nera', se: S => S.borsa.acqua > 0, vai: 'fine_luce', fx: S => { S.borsa.acqua--; S.flag.acquaFinale = 1; }},
+      {t: 'Tenere il Lume nero: quel potere potrebbe servire', vai: 'fine_ombra'}]},
+  fine_luce: {titolo: 'La luce di Pietrafonda', fine: 1, entra: S => { S.borsa.oro += 100; S.flag.finale = 'luce'; }, testo: S => `
+<p>${S.flag.acquaFinale ? 'L\'acqua santa sfrigola sulla fiamma nera, che si contorce' : 'Mentre la preghiera sale tra le volte, la fiamma nera si contorce'} e poi, d'un tratto, diventa bianca e calda. Nelle cripte, uno dopo l'altro, i morti tornano a dormire.</p>
+<p>Due giorni dopo, a Pietrafonda, Madre Ilde riappende il Lume al suo gancio d'ottone. La nebbia si ritira dal fiume; i due pastori, ritrovati legati nella sala capitolare, raccontano la storia a chiunque offra loro da bere. Ottavia Brenna paga le cento monete promesse, e la bambina della finestra {vi|ti} regala la sua candela.</p>
+<p><b>Fine.</b> Il Lume di Pietrafonda arde ancora.</p>`, scelte: []},
+  fine_ombra: {titolo: 'Il Lume nero', fine: 1, entra: S => { S.flag.finale = 'ombra'; }, testo: `
+<p>{Chiudete|Chiudi} lo sportello della lanterna sulla fiamma nera. Nelle cripte, i morti restano in piedi, immobili, in attesa di ordini.</p>
+<p>A Pietrafonda la nebbia non se ne va più. La sindaca paga comunque, con le mani che tremano, e nessuno {vi|ti} guarda negli occhi. Il Lume nero è {vostro|tuo}: a ogni tramonto, sussurra un po' più forte.</p>
+<p><b>Fine.</b> Ma forse è solo l'inizio di un'altra storia.</p>`, scelte: []},
+  sconfitta: {titolo: 'Il buio', nocp: 1, testo: `
+<p>Il buio si chiude sopra di {voi|te}. L'ultima cosa che {sentite|senti} è la voce di Fratello Malvo, lontanissima: «Un'altra candela spenta.»</p>
+<p>Ma le storie si possono raccontare di nuovo.</p>`,
+    scelte: [{t: 'Riprova dall\'ultima scena', act: 'riprova'}, {t: 'Riprova dall\'ultima scena in modalità Racconto (più facile)', act: 'riprovaFacile', se: S => S.diff !== 'facile'}, {t: 'Torna al menu', act: 'menu'}]}
+};
+
+/* ---------- motore delle scene ---------- */
+async function vai(id) {
+  const n = NODI[id]; if (!n) { console.error('nodo mancante', id); return; }
+  if (!n.nocp) { S.nodo = id; checkpoint(); }
+  S.nodo = id; S.visti[id] = (S.visti[id] || 0) + 1;
+  if (n.entra) n.entra(S);
+  diario(`<b>${esc(n.titolo)}</b>`);
+  UI.pending = null; UI.busy = false; salva(); render();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+function testoNodo(n) { return fmt(typeof n.testo === 'function' ? n.testo(S) : n.testo); }
+
+async function scegli(i) {
+  if (UI.busy) return;
+  const n = NODI[S.nodo], c = sceltePossibili(n)[i]; if (!c) return;
+  if (c.act === 'riprova') { const cp = LS.get('lume.cp'); if (cp) { S = cp; S.esito = null; salva(); UI.modal = null; render(); } return; }
+  if (c.act === 'riprovaFacile') { const cp = LS.get('lume.cp'); if (cp) { S = cp; S.diff = 'facile'; S.esito = null; salva(); checkpoint(); UI.modal = null; render(); } return; }
+  if (c.act === 'menu') { UI.schermo = 'home'; render(); return; }
+  if (c.ok && !c.ok(S)) return;
+  S.esito = null;
+  if (c.fx) c.fx(S);
+  if (c.prova) { UI.prova = {c, i}; render(); return; }
+  if (c.combat) { UI.busy = true; render(); await avviaCombattimento(c); UI.busy = false; render(); return; }
+  if (c.resta) { salva(); render(); return; }
+  await vai(c.vai);
+}
+const sceltePossibili = n => (n.scelte || []).filter(c => !c.se || c.se(S));
+
+// prova di abilità: modo 'uno' (sceglie chi), 'gruppo' (metà ce la fa), 'tutti' (ognuno per sé)
+async function eseguiProva(heroId, aiuto) {
+  const {c} = UI.prova, p = c.prova; UI.busy = true; render();
+  let ok, righe = [];
+  const nome = s => nomeAbil(s);
+  if (p.modo === 'uno') {
+    const h = S.eroi.find(x => x.id === heroId), m = migliore(h, p.abil);
+    trayApri(`${h.nome}: prova di ${nome(m.s)}`);
+    const r = await tiroD20(h, {lbl: nome(m.s), bonus: m.b, adv: aiuto || vantAbil(h, m.s), cd: p.cd, tipo: m.s.startsWith('ts:') ? 'ts' : 'prova'});
+    ok = r.ok; righe.push(`${esc(h.nome)} (${esc(nome(m.s))}): ${r.tot} → ${ok ? 'successo' : 'fallimento'}`);
+    await trayChiudi();
+  } else {
+    const chi = inPiedi(); let succ = 0;
+    trayApri(`Prova ${p.modo === 'gruppo' ? 'di gruppo' : 'per tutti'}: ${p.abil.map(nome).join(' / ')} (CD ${p.cd})`);
+    for (const h of chi) {
+      const m = migliore(h, p.abil);
+      const r = await tiroD20(h, {lbl: `${h.nome} · ${nome(m.s)}`, bonus: m.b, adv: vantAbil(h, m.s), cd: p.cd, tipo: m.s.startsWith('ts:') ? 'ts' : 'prova'});
+      if (r.ok) succ++;
+      else if (p.koEroe) righe.push(esc(p.koEroe(h)));
+    }
+    ok = succ >= Math.ceil(chi.length / 2);
+    righe.unshift(`${succ} su ${chi.length} ce l'hanno fatta.`);
+    await trayChiudi();
+  }
+  diario(`Prova di ${esc(p.abil.map(nome).join('/'))}: ${ok ? 'successo' : 'fallimento'}.`);
+  S.esito = {ok, html: `<b>${ok ? 'Successo!' : 'Fallimento.'}</b> ${righe.join(' ')}`};
+  UI.prova = null; UI.busy = false;
+  await vai(ok ? p.ok : p.ko);
+}
+
+/* =========================================================
+   INTERFACCIA
+   ========================================================= */
+const TESCHIO = '<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#e2b860" d="M32 6C18 6 9 15 9 28c0 7 3 12 8 15v8c0 3 2 5 5 5h3v-6h4v6h6v-6h4v6h3c3 0 5-2 5-5v-8c5-3 8-8 8-15C55 15 46 6 32 6zm-10 34a6 6 0 1 1 0-12 6 6 0 0 1 0 12zm20 0a6 6 0 1 1 0-12 6 6 0 0 1 0 12z"/></svg>';
+const imgTag = (src, alt = '') => src ? `<img src="${src}" alt="${esc(alt)}" loading="lazy" onerror="this.remove()">` : '';
+const ritratto = (h, cls = '') => `<span class="ritr ${cls}">${esc((h.nome || '?')[0])}${imgTag(IMG.classe(h.classe), h.classe)}</span>`;
+const trovaEroe = id => (S && S.eroi.find(h => h.id === id)) || UI.slots.find(h => h && h.id === id) || (UI.crea && UI.crea.anteprima && UI.crea.anteprima.id === id ? UI.crea.anteprima : null);
+const MODI = {uno: 'uno di voi', gruppo: 'di gruppo', tutti: 'ognuno'};
+
+function render() {
+  const app = $('#app');
+  const v = {home: vHome, gruppo: vGruppo, eroi: vEroi, crea: vCrea, gioco: vGioco}[UI.schermo] || vHome;
+  app.innerHTML = v() + vModal();
+  const lg = $('.clog'); if (lg) lg.scrollTop = 0;
+}
+
+// ---------- home ----------
+function vHome() {
+  const save = LS.get('lume.partita');
+  return `<div class="wrap"><section class="home card"><div class="cov" style="background-image:url('${IMG.cover}')"></div><div class="hb">
+<p class="rev">Il tavolo del Master · senza Master</p><h1>Il Lume di Pietrafonda</h1>
+<p>Un'avventura di D&amp;D 5e per 1–4 giocatori, dal 1° al 3° livello. Qui il Master è l'app: racconta la storia, muove i mostri e tiene i conti. Voi scegliete, tirate i dadi e decidete come va a finire.</p>
+<div class="facts"><span>1–4 giocatori sullo stesso dispositivo</span><span>Livelli 1–3</span><span>12 classi</span><span>circa due ore</span></div>
+<div class="row">${save && save.nodo ? '<button class="btn pri" data-act="continua">Continua la partita</button>' : ''}<button class="btn ${save && save.nodo ? '' : 'pri'}" data-act="nuova">Nuova avventura</button><button class="btn ghost" data-act="aiuto">Come si gioca</button></div>
+<div class="opz"><label class="sw"><input type="checkbox" data-imp="fisici" ${IMP.fisici ? 'checked' : ''}> Uso i miei dadi veri (inserisco io i risultati)</label><label class="sw"><input type="checkbox" data-imp="veloce" ${IMP.veloce ? 'checked' : ''}> Dadi veloci</label></div>
+${vInstalla()}
+</div></section></div>`;
+}
+// ---------- installazione come app ----------
+let PROMPT_INST = null;
+const installata = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+function vInstalla() {
+  if (installata()) return '';
+  if (PROMPT_INST) return '<div class="row"><button class="btn" data-act="installa">Installa l\'app sul dispositivo</button></div>';
+  if (iOS && 'serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) return '<p class="muted" style="font-size:14px;margin:0">Per installarla su iPhone o iPad: tocca Condividi, poi «Aggiungi alla schermata Home».</p>';
+  return '';
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); PROMPT_INST = e; if (UI.schermo === 'home') render(); });
+window.addEventListener('appinstalled', () => { PROMPT_INST = null; toast('App installata!'); if (UI.schermo === 'home') render(); });
+if ('serviceWorker' in navigator && location.protocol === 'https:' && /github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
+function vGruppo() {
+  return `<div class="wrap"><div class="top"><div><p class="rev">Nuova avventura</p><h1>Chi siede al tavolo?</h1></div><button class="btn ghost sm" data-act="home">← Indietro</button></div>
+<h2 class="sez">Quanti giocatori</h2>
+<div class="nums">${[1, 2, 3, 4].map(n => `<button class="pick ${UI.nGiocatori === n ? 'on' : ''}" data-act="ng" data-n="${n}"><b>${n}</b><span>${n === 1 ? 'eroe solitario' : n + ' eroi'}</span></button>`).join('')}</div>
+<p class="muted">Giocate sullo stesso telefono, tablet o computer, passandovelo a turno. I nemici si adattano al numero di eroi; chi gioca in pochi riceve più punti Fato.</p>
+<h2 class="sez">Difficoltà</h2>
+<div class="nums" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">${[['facile', 'Racconto', 'nemici più deboli, nessuno muore'], ['normale', 'Avventura', 'le regole di D&D, tiri contro la morte compresi'], ['dura', 'Leggenda', 'nemici più resistenti e precisi']].map(([k, t, d]) => `<button class="pick ${UI.diff === k ? 'on' : ''}" data-act="diff" data-d="${k}"><b style="font-size:22px">${t}</b><span class="muted">${d}</span></button>`).join('')}</div>
+<div class="row" style="margin-top:22px"><button class="btn pri" data-act="aeroi">Avanti: gli eroi →</button></div></div>`;
+}
+function vEroi() {
+  const pronti = UI.slots.every(Boolean);
+  return `<div class="wrap"><div class="top"><div><p class="rev">${UI.nGiocatori === 1 ? 'Un giocatore' : UI.nGiocatori + ' giocatori'}</p><h1>Scegliete gli eroi</h1></div><button class="btn ghost sm" data-act="gruppo">← Indietro</button></div>
+<div class="slots">${UI.slots.map((h, i) => `<div class="card slot"><p class="rev" style="margin:0">Giocatore ${i + 1}</p>${h ? `<div class="who">${ritratto(h)}<div><b style="font-family:Georgia,serif;font-size:19px">${esc(h.nome)}</b><div class="muted">${h.specie} · ${h.classe}</div><div class="muted" style="font-size:14px">PF ${h.pfMax} · CA ${caEroe(h)}</div></div></div>
+<div class="row"><button class="btn sm ghost" data-act="scheda" data-id="${h.id}">Scheda</button><button class="btn sm ghost" data-act="svuota" data-i="${i}">Cambia eroe</button></div>` : `<p class="muted" style="margin:0">Nessun eroe ancora.</p><div class="row"><button class="btn sm pri" data-act="pronti" data-i="${i}">Eroi pronti</button><button class="btn sm" data-act="crea" data-i="${i}">Crea il tuo</button></div>`}</div>`).join('')}</div>
+<div class="row" style="margin-top:24px"><button class="btn pri" data-act="parti" ${pronti ? '' : 'disabled'}>Inizia l'avventura</button>${pronti ? '' : '<span class="muted">Ogni giocatore deve avere un eroe.</span>'}</div></div>`;
+}
+
+// ---------- creazione dell'eroe ----------
+function nuovaCrea(slot) {
+  const classe = 'Guerriero';
+  return {slot, nome: '', specie: 'Umano', classe, valori: [15, 14, 13, 12, 10, 8], base: assegnaSerie(classe), comp: [], sel: null};
+}
+function anteprimaCrea() {
+  const c = UI.crea;
+  const h = creaEroe({nome: c.nome.trim() || 'Senza nome', specie: c.specie, classe: c.classe, base: c.base, comp: c.comp, giocatore: c.slot + 1});
+  c.anteprima = h; return h;
+}
+function vCrea() {
+  const c = UI.crea, cl = CLASSI[c.classe], sp = SPECIE[c.specie], h = anteprimaCrea();
+  const skSpecie = sp.sk || [], scelte = c.comp.length;
+  return `<div class="wrap"><div class="top"><div><p class="rev">Giocatore ${c.slot + 1}</p><h1>Crea il tuo eroe</h1></div><button class="btn ghost sm" data-act="aeroi">← Annulla</button></div>
+<div class="crea"><div>
+<section class="card blk"><h3>Nome</h3><input class="inp" id="nome" maxlength="32" placeholder="Come si chiama il tuo eroe?" value="${esc(c.nome)}"></section>
+<section class="card blk"><h3>Specie</h3><div class="row">${Object.keys(SPECIE).map(k => `<button class="chip ${c.specie === k ? 'on' : ''}" data-act="specie" data-k="${k}">${k}</button>`).join('')}</div>
+<ul class="feat">${sp.tr.map(t => `<li>${esc(t)}</li>`).join('')}</ul></section>
+<section class="card blk"><h3>Classe</h3><div class="classi">${Object.keys(CLASSI).map(k => `<button class="cl ${c.classe === k ? 'on' : ''}" data-act="classe" data-k="${k}"><div class="im">${imgTag(IMG.classe(k), k)}</div><span>${k}</span></button>`).join('')}</div>
+<p class="muted" style="margin:10px 0 0">${esc(cl.d)} Dado vita d${cl.dv}.</p></section>
+<section class="card blk"><h3>Caratteristiche</h3><p class="muted" style="margin:0 0 10px">Tocca due caratteristiche per scambiarne i valori. Il bonus della specie è già sommato.</p>
+<div class="carat">${AB.map(a => { const b = SPECIE[c.specie].bon[a] || 0; return `<button class="ca ${c.sel === a ? 'sel' : ''}" data-act="ca" data-a="${a}"><small>${ABS[a]}</small><b>${h.car[a]}</b><em>${sg(mod(h, a))}</em><small>${c.base[a]}${b ? ' +' + b : ''}</small></button>`; }).join('')}</div>
+<div class="row" style="margin-top:12px"><button class="btn sm ghost" data-act="serie">Serie standard (15, 14, 13, 12, 10, 8)</button><button class="btn sm ghost" data-act="tira4d6">Tira 4d6 per ognuna</button><button class="btn sm ghost" data-act="consiglia">Disposizione consigliata</button></div>
+<p class="muted" style="margin:8px 0 0;font-size:14px">Valori attuali: ${[...c.valori].sort((a, b) => b - a).join(', ')}</p></section>
+<section class="card blk"><h3>Abilità</h3><p class="muted" style="margin:0 0 10px">Scegline ${cl.nsk} (${scelte}/${cl.nsk}).${skSpecie.length ? ' La specie ti dà già: ' + skSpecie.join(', ') + '.' : ''}</p>
+<div class="row">${cl.sk.map(s => { const on = c.comp.includes(s), dalla = skSpecie.includes(s); return `<button class="chip ${on || dalla ? 'on' : ''}" data-act="sk" data-k="${esc(s)}" ${dalla || (!on && scelte >= cl.nsk) ? 'disabled' : ''}>${esc(s)} <small>(${ABS[SK[s]]})</small></button>`; }).join('')}</div></section>
+</div>
+<aside class="card riep">${ritratto(h)}<h3 style="font-size:22px;margin-bottom:6px">${esc(h.nome)}</h3><p class="muted" style="margin:0 0 10px">${h.specie} · ${h.classe} · 1° livello</p>
+${vRiassunto(h)}
+<div class="row" style="margin-top:14px"><button class="btn pri" data-act="confermaCrea" ${scelte === cl.nsk && c.nome.trim() ? '' : 'disabled'}>Conferma l'eroe</button></div>
+<p class="muted" style="font-size:14px;margin:6px 0 0" id="manca">${!c.nome.trim() ? 'Manca il nome. ' : ''}${scelte < cl.nsk ? `Scegli ancora ${cl.nsk - scelte} abilità.` : ''}</p>
+</aside></div></div>`;
+}
+function vRiassunto(h) {
+  const inc = incantesimi(h);
+  const att = armi(h).map(w => { const k = w.fin ? (mod(h, 'des') >= mod(h, 'for') ? 'des' : 'for') : w.a; return `${w.n} ${sg(PB + mod(h, k))} (${w.d}${sg(mod(h, k))})`; });
+  return `<dl class="kv"><dt>PF</dt><dd><b>${h.pfMax}</b></dd><dt>CA</dt><dd><b>${caEroe(h)}</b> · ${esc(CLASSI[h.classe].arm)}</dd><dt>Iniziativa</dt><dd>${sg(mod(h, 'des'))}</dd>
+<dt>Armi</dt><dd>${esc(att.join(' · '))}</dd>${inc.length ? `<dt>Magia</dt><dd>${esc(inc.map(s => s.n).join(', '))}${CLASSI[h.classe].cast ? ` · CD ${cdInc(h)}` : ''}</dd>` : ''}
+<dt>TS</dt><dd>${CLASSI[h.classe].ts.map(a => ABS[a] + ' ' + sg(tsBonus(h, a))).join(', ')}</dd>
+<dt>Abilità</dt><dd>${esc(h.comp.map(s => s + ' ' + sg(bonusAbil(h, s))).join(', ') || '—')}</dd></dl>
+<ul class="feat">${[1, 2, 3].filter(l => l <= h.liv).flatMap(l => PRIVILEGI[h.classe][l] || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+}
+
+// ---------- gioco ----------
+function vGioco() {
+  if (!S) { UI.schermo = 'home'; return vHome(); }
+  const n = NODI[S.nodo];
+  return `<div class="wrap"><div class="top"><div><p class="rev">Il tavolo senza Master</p><h1>Il Lume di Pietrafonda</h1></div><div class="row"><button class="btn sm ghost" data-act="diario">Diario</button><button class="btn sm ghost" data-act="menu">Menu</button></div></div>
+<div class="gioco"><main>${S.comb ? vCampo() : vScena(n)}</main><aside>${vParty()}</aside></div></div>`;
+}
+function tagScelta(c) {
+  if (c.prova) return `<span class="tag">${esc(c.prova.abil.map(nomeAbil).join(' / '))} · CD ${c.prova.cd}${nEroi() > 1 ? ' · ' + MODI[c.prova.modo] : ''}</span>`;
+  if (c.combat) return `<span class="tag k">scontro${c.sorpresa === 'eroi' ? ' · li sorprendete' : c.sorpresa === 'nemici' ? ' · siete sorpresi' : ''}</span>`;
+  if (c.nota) return `<span class="tag">${esc(c.nota)}</span>`;
+  return '';
+}
+function vScena(n) {
+  const src = n.img === 'cover' ? IMG.cover : n.img ? IMG.mostro(n.img) : null;
+  let corpo = '';
+  if (UI.prova) corpo = vProva();
+  else if (n.fine) corpo = vFine();
+  else corpo = `<div class="scelte">${sceltePossibili(n).map((c, i) => `<button class="scelta ${c.combat ? 'fight' : ''}" data-act="scegli" data-i="${i}" ${(c.ok && !c.ok(S)) || UI.busy ? 'disabled' : ''}><span>${esc(fmt(c.t))}</span>${tagScelta(c)}</button>`).join('')}</div>`;
+  return `<article class="card scena">${src ? `<div class="ban" style="background-image:url('${src}')"></div>` : '<div class="ban vuoto"></div>'}
+<div class="sc"><h2>${esc(n.titolo)}</h2>${S.esito ? `<div class="esito ${S.esito.ok ? 'ok' : 'ko'}">${S.esito.html}</div>` : ''}<div class="testo">${testoNodo(n)}</div>${corpo}</div></article>`;
+}
+function vProva() {
+  const p = UI.prova.c.prova, abil = esc(p.abil.map(nomeAbil).join(' / '));
+  if (p.modo === 'uno') {
+    const chi = inPiedi();
+    return `<div class="esito"><b>Chi ci prova?</b> Prova di ${abil}, CD ${p.cd}. Ognuno usa la sua abilità migliore.</div>
+<div class="chi">${chi.map(h => { const m = migliore(h, p.abil); return `<button class="scelta" data-act="prova" data-id="${h.id}" ${UI.busy ? 'disabled' : ''}><span>${esc(h.nome)} <span class="muted">· ${esc(nomeAbil(m.s))}</span></span><span class="tag">${sg(m.b)}${vantAbil(h, m.s) ? ' · vantaggio' : ''}</span></button>`; }).join('')}</div>
+${chi.length > 1 ? `<label class="sw" style="margin-top:12px"><input type="checkbox" id="aiuto" ${UI.aiuto ? 'checked' : ''}> Un compagno lo aiuta (vantaggio al tiro)</label>` : ''}
+<div class="row" style="margin-top:12px"><button class="btn sm ghost" data-act="annullaProva">Indietro</button></div>`;
+  }
+  return `<div class="esito"><b>${p.modo === 'gruppo' && nEroi() > 1 ? 'Prova di gruppo' : nEroi() > 1 ? 'Ognuno tira per sé' : 'Prova'}</b>: ${abil}, CD ${p.cd}. ${nEroi() > 1 ? (p.modo === 'gruppo' ? 'Basta che riesca almeno metà della compagnia.' : 'Chi fallisce ne paga le conseguenze, ma conta la maggioranza.') : ''}</div>
+<div class="row" style="margin-top:12px"><button class="btn pri" data-act="prova" ${UI.busy ? 'disabled' : ''}>${nEroi() > 1 ? 'Tirate!' : 'Tira!'}</button><button class="btn sm ghost" data-act="annullaProva">Indietro</button></div>`;
+}
+function vFine() {
+  const s = S.stat;
+  return `<div class="fine"><p class="rev">La vostra storia</p>
+<div class="borsa" style="justify-content:center;margin:10px 0 18px"><span class="tag">${s.scontri} scontri vinti</span><span class="tag">${s.nemici} nemici sconfitti</span><span class="tag">${s.critici} colpi critici</span><span class="tag">${s.cadute} volte a terra</span><span class="tag">${S.borsa.oro} monete d'oro</span></div>
+<div class="row" style="justify-content:center"><button class="btn pri" data-act="nuova">Nuova avventura</button><button class="btn ghost" data-act="home">Torna al menu</button></div></div>`;
+}
+function vParty() {
+  const b = S.borsa;
+  return `<div class="card"><p class="rev">La compagnia</p><div class="party">${S.eroi.map(vEroeCard).join('')}</div>
+<div class="borsa" style="margin-top:12px"><span class="tag">${b.oro} mo</span><span class="tag">${b.pozioni} pozion${b.pozioni === 1 ? 'e' : 'i'}</span>${b.acqua ? `<span class="tag">${b.acqua} acqua santa</span>` : ''}${b.pergamena ? `<span class="tag">pergamena di luce</span>` : ''}<span class="tag" style="color:var(--ottone)" title="Un punto Fato permette di ritirare un tiro fallito">✦ ${S.fato} Fato</span></div>
+${!S.comb ? '<p class="muted nota-m" style="font-size:13px;margin:10px 0 0">Tocca un eroe per la sua scheda, per bere una pozione o curare un compagno.</p>' : ''}</div>`;
+}
+const CONDN = {ira: 'ira', bened: 'benedetto', lupo: 'lupo', schivata: 'in guardia', isp: 'ispirato', avvelenato: 'avvelenato', nascosto: 'nascosto', mira: 'mira', aiutato: 'aiutato', irruento: 'irruento', prono: 'prono', armaSacra: 'arma sacra', armaSp: 'arma spirituale', potenziato: 'potenziato'};
+function pipsSlot(h) {
+  const m = slotMax(h); let out = '';
+  [0, 1].forEach(i => { for (let k = 0; k < m[i]; k++) out += `<span class="pip ${k < h.slot[i] ? 'on' : ''}" title="slot di ${i + 1}° livello"></span>`; });
+  return out ? `<div class="pips">${out}</div>` : '';
+}
+function vEroeCard(h) {
+  const c = S.comb, o = c && attore(), cur = c && !c.fine && o && o.k === 'e' && o.id === h.id;
+  const att = c && o && o.k === 'e' ? trovaEroe(o.id) : null;
+  let mira = false;
+  if (UI.pending && att) { const a = azioniEroe(att)[UI.pending.i]; mira = a && ['a', 'a0', 'altro', 'giu'].includes(a.bers) && bersagliValidi(att, a).includes(h); }
+  const pct = Math.max(0, h.pf) / h.pfMax * 100, tp = Math.min(100, h.pft / h.pfMax * 100);
+  const stato = h.morto ? '<span class="tag k">morto</span>' : h.pf <= 0 ? `<span class="tag k">a terra${h.morte.stabile ? ' · stabile' : S.diff !== 'facile' ? ` · ${h.morte.s}✓ ${h.morte.f}✗` : ''}</span>` : Object.keys(h.cond).filter(k => CONDN[k]).map(k => `<span class="tag ${['avvelenato', 'prono'].includes(k) ? 'k' : 'g'}">${CONDN[k]}</span>`).join(' ');
+  return `<button class="eroe ${cur ? 'cur' : ''} ${h.morto ? 'morto' : h.pf <= 0 ? 'giu' : ''} ${mira ? 'mira' : ''}" data-act="${mira ? 'mira' : 'scheda'}" data-id="${h.id}">${ritratto(h)}<span class="inf"><span class="nm">${esc(h.nome)}</span><span class="sub" style="display:block">G${h.giocatore} · ${h.classe} ${h.liv} · CA ${caEroe(h)}</span>
+<span class="bar"><i style="width:${pct}%"></i>${h.pft ? `<i class="t" style="left:${Math.min(pct, 100 - tp)}%;width:${tp}%"></i>` : ''}</span><span class="pfn"><span>PF ${Math.max(0, h.pf)}/${h.pfMax}${h.pft ? ` +${h.pft}` : ''}</span></span>${pipsSlot(h)}${stato ? `<span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${stato}</span>` : ''}</span></button>`;
+}
+const CONDE = {prono: 'prono', scacciato: 'scacciato', guida: 'illuminato', schernito: 'schernito', scudoFede: 'scudo +2'};
+function vCampo() {
+  const c = S.comb, o = attore(), a = attoreDi(o);
+  const pend = UI.pending && o.k === 'e' ? azioniEroe(a)[UI.pending.i] : null;
+  const mirabili = pend && ['n', 'area'].includes(pend.bers);
+  let pannello = '';
+  if (c.fine) {
+    pannello = `<div class="turno" style="text-align:center"><h3>${c.fine === 'vinto' ? 'Vittoria!' : 'Sconfitta…'}</h3><p class="muted" style="margin:4px 0 12px">${c.fine === 'vinto' ? 'I nemici sono a terra. Si può proseguire.' : 'Nessun eroe è più in piedi.'}</p><button class="btn pri" data-act="chiudiComb">Continua</button></div>`;
+  } else if (o.k === 'e' && a && a.pf > 0 && !a.morto && !UI.busy) {
+    const T = c.turno, az = azioniEroe(a);
+    const btn = (x, i) => `<button class="az ${x.tipo}" data-act="az" data-i="${i}" ${x.dis ? 'disabled' : ''}><b>${esc(x.n)}</b><span>${esc(x.dis || x.sub || '')}</span></button>`;
+    const grp = (tipo, tit) => { const l = az.map((x, i) => [x, i]).filter(([x]) => x.tipo === tipo); return l.length ? `<div class="grp"><small>${tit}</small><div class="azz">${l.map(([x, i]) => btn(x, i)).join('')}</div></div>` : ''; };
+    pannello = `<div class="turno"><div class="row" style="justify-content:space-between"><div><h3>Turno di ${esc(a.nome)}</h3><span class="muted">Giocatore ${a.giocatore} · ${a.classe} · PF ${a.pf}/${a.pfMax}</span></div>
+<div class="row"><span class="tag ${T.azione ? 'g' : ''}">Azione ${T.azione ? '✓' : '—'}</span><span class="tag ${T.bonus ? 'g' : ''}">Bonus ${T.bonus ? '✓' : '—'}</span></div></div>
+${pend ? `<div class="esito" style="margin-top:12px"><b>${esc(pend.n)}</b>: ${pend.bers === 'area' ? `scegli fino a ${pend.area} nemici (${UI.pending.scelti.length} scelti), poi conferma.` : ['n'].includes(pend.bers) ? 'tocca il nemico da colpire.' : 'tocca l\'eroe nella compagnia.'}</div>
+<div class="row">${pend.bers === 'area' ? `<button class="btn pri sm" data-act="confermaArea" ${UI.pending.scelti.length ? '' : 'disabled'}>Conferma</button>` : ''}<button class="btn ghost sm" data-act="annulla">Annulla</button></div>`
+      : `${T.azione ? grp('a', 'Azione') : ''}${T.bonus ? grp('b', 'Azione bonus') : ''}${grp('l', 'Senza costo')}<div class="row" style="margin-top:14px"><button class="btn" data-act="fineTurno">Fine turno →</button></div>`}</div>`;
+  } else {
+    pannello = `<div class="turno"><h3>Turno di ${esc(a ? a.nome : '…')}</h3><p class="muted" style="margin:0">${o.k === 'n' ? 'Il nemico agisce…' : 'Un momento…'}</p></div>`;
+  }
+  return `<article class="card campo">
+<div class="init"><span class="rev" style="margin:0 6px 0 0">Round ${c.round}</span>${c.ordine.map((x, i) => { const t = attoreDi(x); const via = !t || t.morto || (x.k === 'n' && t.pf <= 0); return `<span class="tag ${i === c.idx ? 'cur' : ''} ${via ? 'via' : ''} ${x.k === 'n' ? 'k' : ''}">${esc(t ? t.nome : '?')}</span>`; }).join('')}</div>
+<div class="nemici">${c.nemici.map(e => { const mi = mirabili && e.pf > 0, sel = UI.pending && UI.pending.scelti.includes(e.id), pct = Math.max(0, e.pf) / e.pfMax * 100;
+    const tags = Object.keys(e.cond).filter(k => CONDE[k]).map(k => `<span class="tag ${k === 'scudoFede' ? 'k' : 'g'}">${CONDE[k]}</span>`);
+    ['marchio', 'malediz'].forEach(k => { if (e.cond[k]) tags.push(`<span class="tag g">${k === 'marchio' ? 'marchiato' : 'maledetto'}</span>`); });
+    return `<button class="nem ${e.pf <= 0 ? 'giu' : ''} ${mi ? 'mira' : ''} ${sel ? 'scelto' : ''} ${o.k === 'n' && o.id === e.id && !c.fine ? 'cur' : ''}" ${mi ? `data-act="mira" data-id="${e.id}"` : 'tabindex="-1"'}><div class="im">${e.img ? imgTag(IMG.mostro(e.img), e.nome) : TESCHIO}</div>
+<div class="tx"><b>${esc(e.nome)}</b><small>CA ${caNemico(e)} · ${e.pf > 0 ? `PF ${e.pf}/${e.pfMax}` : 'sconfitto'}</small><span class="bar"><i style="width:${pct}%"></i></span>${tags.length ? `<span style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">${tags.join('')}</span>` : ''}</div></button>`; }).join('')}</div>
+${pannello}
+<div class="clog">${[...c.log].reverse().slice(0, 14).map(l => `<div>${l}</div>`).join('')}</div></article>`;
+}
+
+// ---------- finestre ----------
+function vModal() {
+  const m = UI.modal; if (!m) return '';
+  let body = '';
+  if (m.tipo === 'pronti') {
+    const usati = UI.slots.filter(Boolean).map(h => h.nome);
+    body = `<h2>Eroi pronti</h2><p class="muted">Già fatti e bilanciati: tocca e si parte.</p><div class="pgs">${PRONTI.map((p, i) => `<button class="pg" data-act="prendi" data-i="${i}" ${usati.includes(p.nome) ? 'disabled' : ''}><div class="im">${imgTag(IMG.classe(p.classe), p.classe)}</div><div class="tx"><b>${esc(p.nome)}</b><span>${p.specie} · ${p.classe}</span><i>${esc(p.m)}</i></div></button>`).join('')}</div>`;
+  } else if (m.tipo === 'scheda') {
+    const h = trovaEroe(m.id); if (!h) { UI.modal = null; return ''; }
+    body = `<div class="row" style="gap:14px;align-items:flex-start">${ritratto(h)}<div><h2 style="margin:0">${esc(h.nome)}</h2><p class="muted" style="margin:0">${h.specie} · ${h.classe} ${h.liv}° livello${h.giocatore ? ' · Giocatore ' + h.giocatore : ''}</p><p style="margin:4px 0 0">PF <b>${Math.max(0, h.pf)}/${h.pfMax}</b>${h.pft ? ` (+${h.pft} temp.)` : ''} · CA <b>${caEroe(h)}</b> · Dadi vita ${h.dv}/${h.liv}</p></div></div>
+<div class="stat6">${AB.map(a => `<div><small>${ABS[a]}</small><b>${h.car[a]}</b><small>${sg(mod(h, a))}</small></div>`).join('')}</div>
+<div class="cols2"><div>${vRiassunto(h)}<ul class="feat">${SPECIE[h.specie].tr.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div><div>
+<p class="rev">Risorse</p><div class="borsa">${Object.entries(h.ris).map(([k, v]) => `<span class="tag">${RISN[k] || k}: ${v}</span>`).join('') || '<span class="muted">—</span>'}${slotMax(h)[0] + slotMax(h)[1] ? `<span class="tag">Slot: ${h.slot[0]}/${slotMax(h)[0]}${slotMax(h)[1] ? ` · 2°: ${h.slot[1]}/${slotMax(h)[1]}` : ''}</span>` : ''}</div>
+<p class="rev" style="margin-top:12px">Tutte le abilità</p><div style="font-size:14px;columns:2">${Object.keys(SK).map(s => `<div>${h.comp.includes(s) ? '●' : '○'} ${esc(s)} ${sg(bonusAbil(h, s))}</div>`).join('')}</div>
+${S && UI.schermo === 'gioco' && !S.comb && !h.morto ? vCureFuori(h) : ''}</div></div>`;
+  } else if (m.tipo === 'livello') {
+    body = `<h2>Livello ${m.n}!</h2><p class="muted">Ogni eroe guadagna punti ferita e nuove capacità. La compagnia guadagna anche un punto Fato.</p>${(m.nuovi || []).filter((x, i, arr) => arr.findIndex(y => y.id === x.id) === i).map(x => { const h = trovaEroe(x.id); if (!h) return ''; return `<div class="card" style="padding:12px;margin-top:10px"><div class="row">${ritratto(h)}<div><b>${esc(h.nome)}</b> <span class="muted">· ${h.classe} ${m.n}</span><div>PF massimi: <b>${h.pfMax}</b></div></div></div><ul class="feat">${(PRIVILEGI[h.classe][m.n] || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>`; }).join('')}<div class="row" style="margin-top:14px"><button class="btn pri" data-act="chiudi">Avanti</button></div>`;
+  } else if (m.tipo === 'diario') {
+    body = `<h2>Diario dell'avventura</h2><div class="diario">${[...S.diario].reverse().map(t => `<div>${t}</div>`).join('') || '<p class="muted">Ancora nulla.</p>'}</div>`;
+  } else if (m.tipo === 'menu') {
+    body = `<h2>Menu</h2><div class="opz"><label class="sw"><input type="checkbox" data-imp="fisici" ${IMP.fisici ? 'checked' : ''}> Uso i miei dadi veri (inserisco io i risultati)</label><label class="sw"><input type="checkbox" data-imp="veloce" ${IMP.veloce ? 'checked' : ''}> Dadi veloci</label></div>
+<p class="muted" style="font-size:14px">Difficoltà: ${{facile: 'Racconto', normale: 'Avventura', dura: 'Leggenda'}[S.diff]}. La partita si salva da sola su questo dispositivo.</p>
+<div class="row" style="margin-top:14px"><button class="btn" data-act="riprova">Ricomincia questa scena</button><button class="btn" data-act="aiuto">Come si gioca</button><button class="btn ghost" data-act="home">Esci al menu</button></div>`;
+  } else if (m.tipo === 'aiuto') {
+    body = `<h2>Come si gioca</h2>
+<p><b>Il Master è l'app.</b> Legge la scena, voi scegliete cosa fare toccando le scelte. Quando serve una prova, l'app dice quale abilità serve e la CD da battere: tirate il d20 (o lasciate tirare all'app) e il bonus dell'eroe si somma da solo.</p>
+<p><b>Prove.</b> «Uno di voi»: scegliete chi ci prova, e un compagno può aiutare dando vantaggio. «Di gruppo»: tirano tutti, basta che riesca metà. «Ognuno»: tirano tutti, e chi fallisce ne paga le conseguenze.</p>
+<p><b>Combattimento.</b> L'ordine di iniziativa è in alto. Nel suo turno, ogni eroe ha un'azione e un'azione bonus: tocca un'azione, poi il bersaglio. I mostri agiscono da soli. A 0 PF un eroe cade a terra e tira contro la morte; un compagno può curarlo o stabilizzarlo.</p>
+<p><b>Fato ✦.</b> Quando un tiro di un eroe fallisce, potete spendere un punto Fato per ritirarlo. Se ne guadagna uno a ogni livello.</p>
+<p><b>Riposi e livelli.</b> L'avventura vi fa riposare e salire di livello nei momenti giusti (2° e 3° livello).</p>
+<p><b>Dadi veri.</b> Se preferite tirare i vostri dadi, attivate l'opzione: l'app vi chiederà il risultato di ogni tiro degli eroi. I mostri tirano sempre da soli.</p>
+<p class="muted" style="font-size:14px">Regole basate sull'SRD 5.1 (CC-BY 4.0), semplificate per il gioco senza Master. Avventura originale.</p>`;
+  }
+  const chiudibile = m.tipo !== 'livello';
+  return `<div class="veil" data-act="${chiudibile ? 'chiudiVeil' : ''}"><div class="dlg ${['pronti', 'scheda'].includes(m.tipo) ? 'lg' : ''}" role="dialog" aria-modal="true">${chiudibile ? '<button class="btn sm ghost x" data-act="chiudi" aria-label="Chiudi">✕</button>' : ''}${body}</div></div>`;
+}
+// cure fuori dal combattimento
+function cureFuori(h) {
+  const out = [], b = S.borsa;
+  if (b.pozioni) out.push({n: 'Pozione di guarigione', sub: `2d4+2 · ne avete ${b.pozioni}`, run: async t => { b.pozioni--; await curaCon(h, t, '2d4', 2, 'Pozione'); }});
+  if (h.pf > 0) {
+    for (const sp of incantesimi(h).filter(s => s.tipo === 'cura')) if (haSlot(h, 1)) out.push({n: sp.n, sub: `${sp.d}${sg(bonusCura(h, 1))} · slot di 1°`, run: t => spellCura(sp)(h, [t])});
+    if (h.ris.mani > 0) out.push({n: 'Imposizione delle mani', sub: `riserva ${h.ris.mani} PF`, run: async t => { const v = Math.min(h.ris.mani, t.pfMax - Math.max(0, t.pf)); h.ris.mani -= v; curaEroe(t, v); toast(`${t.nome} +${v} PF`); }});
+    if (h.ris.recupero) out.push({n: 'Recuperare energie', sub: `1d10+${h.liv}, solo su di sé`, self: 1, run: async t => { h.ris.recupero--; await curaCon(h, h, '1d10', h.liv, 'Recuperare energie'); }});
+  }
+  return out;
+}
+function vCureFuori(h) {
+  const l = cureFuori(h); if (!l.length) return '';
+  const feriti = vivi().filter(t => t.pf < t.pfMax);
+  return `<p class="rev" style="margin-top:14px">Cure</p>${l.map((c, i) => `<div style="margin-bottom:8px"><b style="font-size:15px">${esc(c.n)}</b> <span class="muted" style="font-size:13px">${esc(c.sub)}</span><div class="row" style="margin-top:4px">${(c.self ? feriti.filter(t => t.id === h.id) : feriti).map(t => `<button class="btn sm" data-act="curaFuori" data-i="${i}" data-id="${t.id}">→ ${esc(t.nome)} (${Math.max(0, t.pf)}/${t.pfMax})</button>`).join('') || '<span class="muted" style="font-size:14px">nessuno è ferito</span>'}</div></div>`).join('')}`;
+}
+
+// ---------- eventi ----------
+async function onClick(ev) {
+  const el = ev.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act, d = el.dataset;
+  if (act === 'chiudiVeil') { if (ev.target === el) { UI.modal = null; render(); } return; }
+  switch (act) {
+    case 'chiudi': UI.modal = null; render(); break;
+    case 'home': UI.modal = null; UI.prova = null; UI.schermo = 'home'; render(); break;
+    case 'installa': if (PROMPT_INST) { PROMPT_INST.prompt(); try { await PROMPT_INST.userChoice; } catch (e) {} PROMPT_INST = null; render(); } break;
+    case 'aiuto': UI.modal = {tipo: 'aiuto'}; render(); break;
+    case 'nuova': UI.modal = null; UI.schermo = 'gruppo'; render(); break;
+    case 'continua': { const s = LS.get('lume.partita'); if (!s) return; S = s; UI.schermo = 'gioco'; UI.prova = null; UI.pending = null; UI.busy = false; render();
+      if (S.comb && !S.comb.fine && attore().k === 'n') inizioTurno(); break; }
+    case 'ng': UI.nGiocatori = +d.n; render(); break;
+    case 'diff': UI.diff = d.d; render(); break;
+    case 'gruppo': UI.schermo = 'gruppo'; render(); break;
+    case 'aeroi': { const n = UI.nGiocatori; UI.slots = Array.from({length: n}, (_, i) => UI.slots[i] || null); UI.crea = null; UI.schermo = 'eroi'; render(); window.scrollTo(0, 0); break; }
+    case 'pronti': UI.modal = {tipo: 'pronti', slot: +d.i}; render(); break;
+    case 'prendi': UI.slots[UI.modal.slot] = eroePronto(PRONTI[+d.i], UI.modal.slot + 1); UI.modal = null; render(); break;
+    case 'svuota': UI.slots[+d.i] = null; render(); break;
+    case 'crea': UI.crea = nuovaCrea(+d.i); UI.schermo = 'crea'; render(); window.scrollTo(0, 0); break;
+    case 'specie': UI.crea.specie = d.k; UI.crea.comp = UI.crea.comp.filter(s => !(SPECIE[d.k].sk || []).includes(s)); render(); break;
+    case 'classe': UI.crea.classe = d.k; UI.crea.base = assegnaSerie(d.k, UI.crea.valori); UI.crea.comp = UI.crea.comp.filter(s => CLASSI[d.k].sk.includes(s)).slice(0, CLASSI[d.k].nsk); UI.crea.sel = null; render(); break;
+    case 'ca': { const c = UI.crea; if (!c.sel) c.sel = d.a; else if (c.sel === d.a) c.sel = null; else { const t = c.base[c.sel]; c.base[c.sel] = c.base[d.a]; c.base[d.a] = t; c.sel = null; } render(); break; }
+    case 'serie': UI.crea.valori = [15, 14, 13, 12, 10, 8]; UI.crea.base = assegnaSerie(UI.crea.classe); render(); break;
+    case 'consiglia': UI.crea.base = assegnaSerie(UI.crea.classe, UI.crea.valori); render(); break;
+    case 'tira4d6': {
+      trayApri('4d6 per ogni caratteristica (si scarta il più basso)');
+      const vals = [];
+      for (let i = 0; i < 6; i++) { const r = [rnd(6), rnd(6), rnd(6), rnd(6)].sort((a, b) => b - a), v = r[0] + r[1] + r[2]; vals.push(v); trayRiga(`[${r.join(', ')}] → <b>${v}</b>`); }
+      UI.crea.valori = vals; UI.crea.base = assegnaSerie(UI.crea.classe, vals); render(); trayChiudi(2600); break;
+    }
+    case 'sk': { const c = UI.crea; c.comp = c.comp.includes(d.k) ? c.comp.filter(s => s !== d.k) : [...c.comp, d.k]; render(); break; }
+    case 'confermaCrea': { const c = UI.crea, h = anteprimaCrea(); h.nome = c.nome.trim().replace(/[<>&"]/g, ''); UI.slots[c.slot] = h; UI.crea = null; UI.schermo = 'eroi'; render(); break; }
+    case 'parti': iniziaPartita(); break;
+    case 'scheda': UI.modal = {tipo: 'scheda', id: d.id}; render(); break;
+    case 'diario': UI.modal = {tipo: 'diario'}; render(); break;
+    case 'menu': UI.modal = {tipo: 'menu'}; render(); break;
+    case 'riprova': { const cp = LS.get('lume.cp'); if (cp) { S = cp; S.esito = null; UI.modal = null; UI.prova = null; UI.pending = null; salva(); render(); } break; }
+    case 'scegli': await scegli(+d.i); break;
+    case 'annullaProva': UI.prova = null; render(); break;
+    case 'prova': { if (UI.busy) return; const aiuto = !!($('#aiuto') && $('#aiuto').checked); UI.aiuto = false; await eseguiProva(d.id, aiuto); break; }
+    case 'curaFuori': { const h = trovaEroe(UI.modal.id), t = trovaEroe(d.id), c = cureFuori(h)[+d.i]; if (!c || !t) return; UI.busy = true; await c.run(t); UI.busy = false; salva(); render(); break; }
+    // combattimento
+    case 'az': {
+      if (UI.busy) return; const h = attoreDi(attore()), list = azioniEroe(h), a = list[+d.i]; if (!a || a.dis) return;
+      if (a.bers === '-') return eseguiAzione(h, a, []);
+      const val = bersagliValidi(h, a);
+      if (!val.length) { toast('Nessun bersaglio valido'); return; }
+      if (val.length === 1 && a.bers !== 'area') return eseguiAzione(h, a, val);
+      UI.pending = {i: +d.i, scelti: a.bers === 'area' ? val.slice(0, a.area).map(e => e.id) : []};
+      if (a.bers === 'area' && val.length <= a.area) { UI.pending = null; return eseguiAzione(h, a, val); }
+      render(); break;
+    }
+    case 'mira': {
+      if (UI.busy || !UI.pending) return; const h = attoreDi(attore()), a = azioniEroe(h)[UI.pending.i];
+      if (a.bers === 'area') { const s = UI.pending.scelti; if (s.includes(d.id)) UI.pending.scelti = s.filter(x => x !== d.id); else if (s.length < a.area) s.push(d.id); render(); return; }
+      const t = S.comb.nemici.find(e => e.id === d.id) || trovaEroe(d.id);
+      return eseguiAzione(h, a, [t]);
+    }
+    case 'confermaArea': { const h = attoreDi(attore()), a = azioniEroe(h)[UI.pending.i]; const ts = UI.pending.scelti.map(id => S.comb.nemici.find(e => e.id === id)).filter(Boolean); return eseguiAzione(h, a, ts); }
+    case 'annulla': UI.pending = null; render(); break;
+    case 'fineTurno': if (UI.busy) return; UI.busy = true; UI.pending = null; await fineTurno(); break;
+    case 'chiudiComb': await chiudiCombattimento(); break;
+  }
+}
+function iniziaPartita() {
+  const n = UI.nGiocatori;
+  S = {v: 1, diff: UI.diff, eroi: UI.slots.map((h, i) => Object.assign(h, {giocatore: i + 1})), nodo: null, visti: {}, flag: {},
+    borsa: {oro: 15 * n, pozioni: n <= 2 ? 2 : n, acqua: 0, pergamena: 0}, fato: ({1: 3, 2: 2, 3: 2, 4: 1})[n] + (UI.diff === 'facile' ? 1 : 0),
+    diario: [], comb: null, stat: {scontri: 0, nemici: 0, critici: 0, cadute: 0, morti: 0}, esito: null};
+  diario(`<b>Inizia l'avventura.</b> In scena: ${S.eroi.map(h => esc(h.nome) + ' (' + h.classe + ')').join(', ')}.`);
+  UI.schermo = 'gioco'; UI.slots = []; vai('inizio');
+}
+document.addEventListener('click', e => { onClick(e).catch(err => { console.error(err); UI.busy = false; render(); }); });
+document.addEventListener('input', e => {
+  if (e.target.id === 'nome' && UI.crea) {
+    UI.crea.nome = e.target.value;
+    const ok = UI.crea.nome.trim() && UI.crea.comp.length === CLASSI[UI.crea.classe].nsk, b = $('[data-act=confermaCrea]'); if (b) b.disabled = !ok;
+    const h3 = $('.riep h3'); if (h3) h3.textContent = UI.crea.nome.trim() || 'Senza nome';
+    const m = $('#manca'); if (m) m.textContent = (!UI.crea.nome.trim() ? 'Manca il nome. ' : '') + (UI.crea.comp.length < CLASSI[UI.crea.classe].nsk ? `Scegli ancora ${CLASSI[UI.crea.classe].nsk - UI.crea.comp.length} abilità.` : '');
+  }
+});
+document.addEventListener('change', e => {
+  const k = e.target.dataset && e.target.dataset.imp; if (k) { IMP[k] = e.target.checked; salvaImp(); }
+  if (e.target.id === 'aiuto') UI.aiuto = e.target.checked;
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && UI.modal && UI.modal.tipo !== 'livello') { UI.modal = null; render(); } });
+render();
+</script>
+</body>
+</html>
