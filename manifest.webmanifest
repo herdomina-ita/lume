@@ -2,6 +2,7 @@
  "name": "Il Lume di Pietrafonda · Il tavolo senza Master",
  "short_name": "Lume",
  "description": "Avventura di D&D 5e per 1-4 giocatori senza Master.",
+ "id": "./",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

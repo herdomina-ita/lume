@@ -1,7 +1,7 @@
 // Il Lume di Pietrafonda: funziona anche offline
-const C = 'lume-v1';
+const C = 'lume-v3';
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png"];
-const IMG = ["../classi5/Barbaro.jpg", "../classi5/Bardo.jpg", "../classi5/Chierico.jpg", "../classi5/Druido.jpg", "../classi5/Guerriero.jpg", "../classi5/Ladro.jpg", "../classi5/Mago.jpg", "../classi5/Monaco.jpg", "../classi5/Paladino.jpg", "../classi5/Ranger.jpg", "../classi5/Stregone.jpg", "../classi5/Warlock.jpg", "../classi5/Copertina.jpg", "../mimg/bandit.webp", "../mimg/scout.webp", "../mimg/bandit-captain.webp", "../mimg/boar.webp", "../mimg/animated-armor.webp", "../mimg/swarm-of-rats.webp", "../mimg/cultist.webp", "../mimg/cultist-fanatic.webp", "../mimg/death-dog.webp", "../mimg/will-o-wisp.webp", "../mimg/ghost.webp"];
+const IMG = ["/tavolo/classi5/Barbaro.jpg", "/tavolo/classi5/Bardo.jpg", "/tavolo/classi5/Chierico.jpg", "/tavolo/classi5/Druido.jpg", "/tavolo/classi5/Guerriero.jpg", "/tavolo/classi5/Ladro.jpg", "/tavolo/classi5/Mago.jpg", "/tavolo/classi5/Monaco.jpg", "/tavolo/classi5/Paladino.jpg", "/tavolo/classi5/Ranger.jpg", "/tavolo/classi5/Stregone.jpg", "/tavolo/classi5/Warlock.jpg", "/tavolo/classi5/Copertina.jpg", "/tavolo/mimg/bandit.webp", "/tavolo/mimg/scout.webp", "/tavolo/mimg/bandit-captain.webp", "/tavolo/mimg/boar.webp", "/tavolo/mimg/animated-armor.webp", "/tavolo/mimg/swarm-of-rats.webp", "/tavolo/mimg/cultist.webp", "/tavolo/mimg/cultist-fanatic.webp", "/tavolo/mimg/death-dog.webp", "/tavolo/mimg/will-o-wisp.webp", "/tavolo/mimg/ghost.webp"];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(async c => {
     await c.addAll(SHELL);
