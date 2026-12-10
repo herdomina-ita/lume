@@ -1,5 +1,5 @@
 // Il Lume di Pietrafonda: funziona anche offline
-const C = 'lume-v3';
+const C = 'lume-v6';
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable.png"];
 const IMG = ["/tavolo/classi5/Barbaro.jpg", "/tavolo/classi5/Bardo.jpg", "/tavolo/classi5/Chierico.jpg", "/tavolo/classi5/Druido.jpg", "/tavolo/classi5/Guerriero.jpg", "/tavolo/classi5/Ladro.jpg", "/tavolo/classi5/Mago.jpg", "/tavolo/classi5/Monaco.jpg", "/tavolo/classi5/Paladino.jpg", "/tavolo/classi5/Ranger.jpg", "/tavolo/classi5/Stregone.jpg", "/tavolo/classi5/Warlock.jpg", "/tavolo/classi5/Copertina.jpg", "/tavolo/mimg/bandit.webp", "/tavolo/mimg/scout.webp", "/tavolo/mimg/bandit-captain.webp", "/tavolo/mimg/boar.webp", "/tavolo/mimg/animated-armor.webp", "/tavolo/mimg/swarm-of-rats.webp", "/tavolo/mimg/cultist.webp", "/tavolo/mimg/cultist-fanatic.webp", "/tavolo/mimg/death-dog.webp", "/tavolo/mimg/will-o-wisp.webp", "/tavolo/mimg/ghost.webp"];
 self.addEventListener('install', e => {
