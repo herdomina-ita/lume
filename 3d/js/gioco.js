@@ -3,9 +3,10 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
-import {Dadi} from './dadi.js?v=2';
+import {Dadi} from './dadi.js?v=3';
+import {tira, impostaSkin, SKIN} from './tiro.js?v=1';
 
-const VERSIONE = 'Prologo 3D · rev 2';
+const VERSIONE = 'Prologo 3D · rev 3';
 const $ = s => document.querySelector(s);
 const rnd = n => 1 + Math.floor(Math.random() * n);
 const attendi = ms => new Promise(r => setTimeout(r, ms));
@@ -13,7 +14,8 @@ const MOD = v => Math.floor((v - 10) / 2);
 const segno = n => (n >= 0 ? '+' : '') + n;
 
 /* ---------------- impostazioni ---------------- */
-const IMP = Object.assign({qualita: 'alta', dadiNemici: '3d'}, JSON.parse(localStorage.getItem('lume3d.imp') || '{}'));
+const IMP = Object.assign({qualita: 'alta', dadiNemici: '3d', skin: 'osso', tiroAuto: false}, JSON.parse(localStorage.getItem('lume3d.imp') || '{}'));
+impostaSkin(IMP.skin);
 const salvaImp = () => localStorage.setItem('lume3d.imp', JSON.stringify(IMP));
 
 /* ---------------- renderer ---------------- */
@@ -345,10 +347,9 @@ let occupato = 0;
 /* ---------------- tiri ---------------- */
 async function prova(abil, cd, perche = '') {
   const m = modAbil(S.cl, abil);
-  occupato++; const [d] = await dadi.lancia([{f: 20, col: 'osso'}]); occupato--;
-  const tot = d + m, ok = tot >= cd;
-  await esito(`<div class="t">Prova di ${abil}${perche ? ' · ' + perche : ''}</div><div class="n">${d} ${m >= 0 ? '+' : '−'} ${Math.abs(m)} = ${tot}</div><div class="c">Classe Difficoltà ${cd}</div><div class="r ${ok ? 'ok' : 'ko'}">${ok ? 'Riuscita!' : 'Fallita'}</div>`, {auto: 2600});
-  return ok;
+  occupato++; const d = rnd(20), tot = d + m, ok = tot >= cd;
+  await tira({titolo: `Prova di ${abil}`, sotto: perche || EROI[S.cl].nome, cd, bonus: [[abil, m]], valori: [d], scelto: d, totale: tot, ok, tipo: 'prova', auto: IMP.tiroAuto});
+  occupato--; return ok;
 }
 async function tiraDanni(dadiL, mod, col = 'rosso', crit = false) {
   const spec = []; for (const [n, f] of dadiL) for (let k = 0; k < n * (crit ? 2 : 1); k++) spec.push({f, col});
@@ -489,7 +490,7 @@ async function iniziaCombattimento(sorpresa) {
   $('#mname').style.display = 'block'; $('#ini').style.display = 'flex';
   // iniziativa
   const dm = MOD(EROI[S.cl].car.des);
-  const [d] = await dadi.lancia([{f: 20, col: 'osso'}]);
+  const [d] = await dadi.lancia([{f: 20, col: IMP.skin}]);
   he.ini = d + dm;
   for (const e of MAPPA.nemici) e.ini = rnd(20) + e.N.ini;
   await esito(`<div class="t">Iniziativa</div><div class="n">${d} ${dm >= 0 ? '+' : '−'} ${Math.abs(dm)} = ${he.ini}</div><div class="c">${MAPPA.nemici.map(e => `${e.nome}: ${e.ini}`).join(' · ')}</div>${sorpresa ? '<div class="r ok">I nemici sono sorpresi: saltano il primo round!</div>' : ''}`, {auto: 2800});
@@ -556,12 +557,11 @@ async function attaccoEroe(bers) {
   const anim = eroe.anim(A.anim || '1H_Melee_Attack_Slice_Diagonal', {once: true});
   if (A.magia) setTimeout(() => dardoVisivo(bers, 0xff7a2a), 350);
   await anim;
-  const vant = S.nascosto, spec = [{f: 20, col: 'osso'}]; if (vant) spec.push({f: 20, col: 'osso'}); if (S.f.benedizione) spec.push({f: 4, col: 'oro'});
-  const v = await dadi.lancia(spec);
-  const d20 = vant ? Math.max(v[0], v[1]) : v[0], b4 = S.f.benedizione ? v[v.length - 1] : 0;
+  const vant = S.nascosto, v = vant ? [rnd(20), rnd(20)] : [rnd(20)];
+  const d20 = Math.max(...v), b4 = S.f.benedizione ? rnd(4) : 0;
   const tot = d20 + A.b + b4, crit = d20 === 20, colpo = crit || (d20 !== 1 && tot >= bers.ca);
   const furtivo = A.furtivo && vant && !CB.t.furtivoUsato && colpo;
-  await esito(`<div class="t">${A.n} → ${bers.nome}${vant ? ' · vantaggio' : ''}</div><div class="n">${d20}${vant ? ` <small style="font-size:18px;color:#777">(${v[0]}, ${v[1]})</small>` : ''} + ${A.b}${b4 ? ` + ${b4}✦` : ''} = ${tot}</div><div class="c">contro CA ${bers.ca}</div><div class="r ${colpo ? 'ok' : 'ko'}">${crit ? 'CRITICO!' : colpo ? 'Colpito!' : d20 === 1 ? 'Mancato (1 naturale)' : 'Mancato'}</div>`, {auto: 2000});
+  await tira({titolo: `${A.n} → ${bers.nome}`, sotto: EROI[S.cl].nome, cd: bers.ca, cdNome: 'Classe Armatura', bonus: [['Attacco', A.b]], valori: v, scelto: d20, extra: b4 ? [['Benedizione del Lume', b4]] : [], totale: tot, ok: colpo, crit, tipo: 'att', auto: IMP.tiroAuto});
   if (S.nascosto) { S.nascosto = 0; }
   if (colpo) {
     const dl = A.d.slice(); if (furtivo) { dl.push([1, 6]); CB.t.furtivoUsato = 1; }
@@ -754,7 +754,10 @@ function fineProlo() {
 /* ---------------- menu ---------------- */
 $('#menuB').onclick = async () => {
   if (occupato && !(CB && CB.turnoEroe)) return;
-  const o = await dialogo({titolo: 'Menu', sotto: VERSIONE, opzioni: [{t: `Dadi dei nemici: ${IMP.dadiNemici === '3d' ? '3D' : 'rapidi'}`}, {t: `Grafica: ${IMP.qualita}`}, {t: 'Ricomincia dall\'inizio'}, {t: 'Chiudi'}]});
+  const ks = Object.keys(SKIN);
+  const o = await dialogo({titolo: 'Menu', sotto: VERSIONE, opzioni: [{t: `Dadi dei nemici: ${IMP.dadiNemici === '3d' ? '3D' : 'rapidi'}`}, {t: `Grafica: ${IMP.qualita}`}, {t: 'Ricomincia dall\'inizio'}, {t: 'Chiudi'}, {t: `Aspetto dei dadi: ${SKIN[IMP.skin].n}`}, {t: `Il d20 si lancia: ${IMP.tiroAuto ? 'da solo' : 'al tocco'}`}]});
+  if (o === 4) { IMP.skin = ks[(ks.indexOf(IMP.skin) + 1) % ks.length]; impostaSkin(IMP.skin); salvaImp(); toast('Dadi: ' + SKIN[IMP.skin].n); }
+  if (o === 5) { IMP.tiroAuto = !IMP.tiroAuto; salvaImp(); toast(IMP.tiroAuto ? 'Il d20 si lancia da solo' : 'Tocca il d20 per lanciarlo'); }
   if (o === 0) { IMP.dadiNemici = IMP.dadiNemici === '3d' ? 'rapidi' : '3d'; salvaImp(); toast('Dadi dei nemici: ' + IMP.dadiNemici); }
   if (o === 1) { IMP.qualita = IMP.qualita === 'alta' ? 'bassa' : 'alta'; salvaImp(); dimensioni(); toast('Grafica ' + IMP.qualita); }
   if (o === 2) location.reload();

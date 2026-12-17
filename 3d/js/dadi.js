@@ -8,7 +8,11 @@ const COLORI = {
   oro: {corpo: 0xd9a93a, num: '#2a1405', rough: .3, metal: .5},
   scuro: {corpo: 0x2b2427, num: '#e8d8b0', rough: .45},
   rosso: {corpo: 0x8e1616, num: '#f6e7c4', rough: .35},
-  blu: {corpo: 0x1d3a8a, num: '#f0f0ff', rough: .35}
+  blu: {corpo: 0x1d3a8a, num: '#f0f0ff', rough: .35},
+  ossidiana: {corpo: 0x17131d, num: '#e2b860', rough: .12, metal: .35},
+  cristallo: {corpo: 0xbfe0ff, num: '#1a2a40', rough: .05},
+  sangue: {corpo: 0x7a0a10, num: '#f6e7c4', rough: .3},
+  smeraldo: {corpo: 0x0f5a3a, num: '#f0d27a', rough: .2}
 };
 
 function texNumero(txt, col, sotto) {
