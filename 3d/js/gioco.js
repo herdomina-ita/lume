@@ -5,7 +5,7 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {Dadi} from './dadi.js?v=2';
 
-const VERSIONE = 'Prologo 3D · rev 1';
+const VERSIONE = 'Prologo 3D · rev 2';
 const $ = s => document.querySelector(s);
 const rnd = n => 1 + Math.floor(Math.random() * n);
 const attendi = ms => new Promise(r => setTimeout(r, ms));
@@ -47,7 +47,7 @@ async function obj(file, x, z, {ry = 0, s = 1, y = 0, gruppo} = {}) {
 /* ---------------- eroi ---------------- */
 const ABIL = {Atletica: 'for', Acrobazia: 'des', Furtività: 'des', 'Rapidità di mano': 'des', Arcano: 'int', Storia: 'int', Indagare: 'int', Religione: 'int', Natura: 'int', Percezione: 'sag', Intuizione: 'sag', Sopravvivenza: 'sag', Medicina: 'sag', Persuasione: 'car', Intimidire: 'car', Inganno: 'car'};
 const EROI = {
-  Guerriero: {nome: 'Brunilde Pietrascudo', sott: 'Nana · Guerriera', mod: 'Knight', keep: ['1H_Sword', 'Round_Shield', 'Knight_Cape', 'Knight_Helmet'], ritr: 'c_Guerriero',
+  Guerriero: {nome: 'Borin Pietrascudo', sott: 'Nano · Guerriero', mod: 'Knight', keep: ['1H_Sword', 'Round_Shield', 'Knight_Cape', 'Knight_Helmet'], ritr: 'c_Guerriero',
     car: {for: 16, des: 12, cos: 16, int: 10, sag: 13, car: 8}, comp: ['Atletica', 'Intimidire', 'Percezione', 'Sopravvivenza'], ca: 18, pf: 13, vel: 5,
     att: [{n: 'Spada lunga', ic: '⚔', b: 5, d: [[1, 8]], m: 3, t: 'tagliente', port: 1, anim: '1H_Melee_Attack_Slice_Diagonal'}, {n: 'Giavellotto', ic: '🗡', b: 5, d: [[1, 6]], m: 3, t: 'perforante', port: 6, usi: 2, anim: 'Use_Item'}],
     risorsa: {k: 'vento', n: 'Secondo vento', max: 1}},
