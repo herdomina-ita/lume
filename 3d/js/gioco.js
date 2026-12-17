@@ -4,9 +4,9 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import {Dadi} from './dadi.js?v=3';
-import {tira, impostaSkin, SKIN} from './tiro.js?v=1';
+import {tira, tiraDanni as tiraDanniG, impostaSkin, SKIN} from './tiro.js?v=2';
 
-const VERSIONE = 'Prologo 3D · rev 3';
+const VERSIONE = 'Prologo 3D · rev 4';
 const $ = s => document.querySelector(s);
 const rnd = n => 1 + Math.floor(Math.random() * n);
 const attendi = ms => new Promise(r => setTimeout(r, ms));
@@ -340,7 +340,7 @@ function dialogo({titolo, sotto = '', testo = '', opzioni = [{t: 'Continua'}]}) 
 function esito(html, {auto = 0} = {}) {
   const d = $('#esito'); d.innerHTML = html + `<div class="tap">tocca per continuare</div>`; d.style.display = 'block';
   return new Promise(res => { let fatto = false; const chiudi = () => { if (fatto) return; fatto = true; d.style.display = 'none'; d.onclick = null; dadi.pulisci(); res(); };
-    d.onclick = chiudi; $('#dadiCv').onclick = chiudi; if (auto) setTimeout(chiudi, auto); });
+    d.onclick = chiudi; $('#dadiCv').onclick = chiudi; });
 }
 let occupato = 0;
 
@@ -351,7 +351,13 @@ async function prova(abil, cd, perche = '') {
   await tira({titolo: `Prova di ${abil}`, sotto: perche || EROI[S.cl].nome, cd, bonus: [[abil, m]], valori: [d], scelto: d, totale: tot, ok, tipo: 'prova', auto: IMP.tiroAuto});
   occupato--; return ok;
 }
-async function tiraDanni(dadiL, mod, col = 'rosso', crit = false) {
+async function tiraDanni(dadiL, mod, col = 'rosso', crit = false, info = {}) {
+  if (col !== 'scuro') { // tiri dell'eroe: dadi grandi al centro, come il d20
+    const gruppi = dadiL.map(([n, f]) => ({f, valori: Array.from({length: n * (crit ? 2 : 1)}, () => rnd(f))}));
+    const v = gruppi.flatMap(g => g.valori), tot = Math.max(1, v.reduce((a, b) => a + b, 0) + mod);
+    occupato++; await tiraDanniG({titolo: info.titolo || (info.cura ? 'Cura' : 'Danni'), sotto: EROI[S.cl].nome, gruppi, mod, totale: tot, cura: !!info.cura, crit, tipo: info.tipo, auto: IMP.tiroAuto}); occupato--;
+    return {v, tot, grande: true};
+  }
   const spec = []; for (const [n, f] of dadiL) for (let k = 0; k < n * (crit ? 2 : 1); k++) spec.push({f, col});
   const v = await dadi.lancia(spec); return {v, tot: Math.max(1, v.reduce((a, b) => a + b, 0) + mod)};
 }
@@ -549,8 +555,8 @@ async function attaccoEroe(bers) {
   eroe.guarda(bers.a.o.position.x, bers.a.o.position.z); await attendi(200);
   if (A.dardo) {
     S.ris--; await eroe.anim('Spellcast_Shoot', {once: true}); dardoVisivo(bers);
-    const r = await tiraDanni([[3, 4]], 3, 'blu');
-    await esito(`<div class="t">Dardo incantato → ${bers.nome}</div><div class="n">${r.v.join(' + ')} + 3 = ${r.tot}</div><div class="r ok">Tre dardi colpiscono sempre!</div>`, {auto: 2400});
+    const r = await tiraDanni([[3, 4]], 3, 'blu', false, {titolo: 'Dardo incantato', tipo: 'forza'});
+    if (!r.grande) await esito(`<div class="t">Dardo incantato → ${bers.nome}</div><div class="n">${r.v.join(' + ')} + 3 = ${r.tot}</div><div class="r ok">Tre dardi colpiscono sempre!</div>`, {auto: 2400});
     await infliggi(bers, r.tot); occupato--; hud(); return;
   }
   if (A.usi) S.giav--; if (A.acqua) S.acqua--;
@@ -566,8 +572,8 @@ async function attaccoEroe(bers) {
   if (colpo) {
     const dl = A.d.slice(); if (furtivo) { dl.push([1, 6]); CB.t.furtivoUsato = 1; }
     const mod = A.m + (A.ira && S.ira ? 2 : 0);
-    const r = await tiraDanni(dl, mod, A.acqua ? 'oro' : 'rosso', crit);
-    await esito(`<div class="t">Danni${furtivo ? ' · attacco furtivo' : ''}${A.ira && S.ira ? ' · ira' : ''}</div><div class="n">${r.v.join(' + ')}${mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : ''} = ${r.tot}</div><div class="c">${A.t}</div>`, {auto: 1800});
+    const r = await tiraDanni(dl, mod, A.acqua ? 'oro' : 'rosso', crit, {titolo: `Danni · ${A.n}`, tipo: A.t});
+    if (!r.grande) await esito(`<div class="t">Danni${furtivo ? ' · attacco furtivo' : ''}${A.ira && S.ira ? ' · ira' : ''}</div><div class="n">${r.v.join(' + ')}${mod ? ` ${mod > 0 ? '+' : '−'} ${Math.abs(mod)}` : ''} = ${r.tot}</div><div class="c">${A.t}</div>`, {auto: 1800});
     await infliggi(bers, r.tot);
   } else { bers.a.anim('Hit_A', {once: true}); }
   occupato--; hud();
@@ -633,15 +639,15 @@ async function azioneBarra(a, i) {
     if (!S.pozioni) return;
     if (CB) { if (!CB.t.azione) return; CB.t.azione = 0; }
     occupato++; S.pozioni--; await eroe.anim('Use_Item', {once: true});
-    const r = await tiraDanni([[2, 4]], 2, 'rosso'); const prima = S.pf; S.pf = Math.min(S.pfMax, S.pf + r.tot);
-    await esito(`<div class="t">Pozione di guarigione</div><div class="n">${r.v.join(' + ')} + 2 = ${r.tot}</div><div class="r ok">+${S.pf - prima} PF</div>`, {auto: 1800}); occupato--; hud(); return;
+    const r = await tiraDanni([[2, 4]], 2, 'rosso', false, {cura: 1, titolo: 'Pozione di guarigione'}); const prima = S.pf; S.pf = Math.min(S.pfMax, S.pf + r.tot);
+    if (!r.grande) await esito(`<div class="t">Pozione di guarigione</div><div class="n">${r.v.join(' + ')} + 2 = ${r.tot}</div><div class="r ok">+${S.pf - prima} PF</div>`, {auto: 1800}); occupato--; hud(); return;
   }
   if (a === 'diario') return dialogo({titolo: 'Diario', testo: `<b>Pietrafonda, notte.</b> Il cerchio di sale attorno al Lume è stato spezzato. Madre Ilde teme qualcosa nelle cripte dei monaci.\n\n${S.f.tracce ? 'Impronte di piedi nudi e polvere d\'ossa portano alla botola dietro la cappella.\n\n' : ''}${S.f.gaspare === 1 ? 'Gaspare ha visto dei monaci di ossa uscire dalla botola. Ti ha dato la chiave.\n\n' : ''}${S.f.benedizione ? 'Il Lume ti ha benedetto.\n\n' : ''}Oro: ${S.oro} · Pozioni: ${S.pozioni} · Acqua santa: ${S.acqua}`});
   if (!CB || !CB.turnoEroe || occupato) return;
   if (a === 'att') { CB.sel = isNaN(+i) ? i : +i; hud(); toast('Scegli un nemico', 900); return; }
   if (a === 'fine') return chiudiTurnoEroe();
-  if (a === 'vento') { if (!CB.t.bonus || !S.ris) return; CB.t.bonus = 0; S.ris--; occupato++; const r = await tiraDanni([[1, 10]], 1, 'oro'); const p = S.pf; S.pf = Math.min(S.pfMax, S.pf + r.tot);
-    await esito(`<div class="t">Secondo vento</div><div class="n">${r.v[0]} + 1 = ${r.tot}</div><div class="r ok">+${S.pf - p} PF</div>`, {auto: 1700}); occupato--; hud(); return; }
+  if (a === 'vento') { if (!CB.t.bonus || !S.ris) return; CB.t.bonus = 0; S.ris--; occupato++; const r = await tiraDanni([[1, 10]], 1, 'oro', false, {cura: 1, titolo: 'Secondo vento'}); const p = S.pf; S.pf = Math.min(S.pfMax, S.pf + r.tot);
+    if (!r.grande) await esito(`<div class="t">Secondo vento</div><div class="n">${r.v[0]} + 1 = ${r.tot}</div><div class="r ok">+${S.pf - p} PF</div>`, {auto: 1700}); occupato--; hud(); return; }
   if (a === 'ira') { if (!CB.t.bonus || !S.ris) return; CB.t.bonus = 0; S.ris--; S.ira = 1; eroe.anim('Cheer', {once: true}); toast('IRA! +2 ai danni, dimezzi i danni fisici', 1800); hud(); return; }
   if (a === 'nascondi') { if (!CB.t.bonus) return; CB.t.bonus = 0; occupato++; const ok = await prova('Furtività', 10, 'contro la vista dei morti'); occupato--; if (ok) { S.nascosto = 1; toast('Sei nascosto: vantaggio al prossimo attacco'); } hud(); return; }
 }
