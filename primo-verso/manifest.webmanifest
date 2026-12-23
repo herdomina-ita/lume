@@ -2,7 +2,7 @@
  "name": "Il Primo Verso · Il tavolo senza Master",
  "short_name": "Primo Verso",
  "description": "Avventura di D&D 3.5 da giocare da soli.",
- "id": "./",
+ "id": "/lume/primo-verso/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
@@ -19,6 +19,12 @@
    "src": "icon-512.png",
    "sizes": "512x512",
    "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
   }
  ]
 }

@@ -2,7 +2,7 @@
 /* =========================================================
    IL PRIMO VERSO · motore del gioco (3.5, senza Master)
    ========================================================= */
-const REV = 1;
+const REV = 2;
 const FI = {'Anima Prescelta': 'Anima', 'Cavaliere': 'Cavaliere', 'Esploratore': 'Esploratore', 'Lama Maledetta': 'Lama', 'Mago Guerriero': 'MagoG'};
 const IMG = {classe: c => 'img/c_' + (FI[c] || c) + '.webp', mostro: k => 'img/m_' + k + '.webp', cover: 'img/cover.webp'};
 const $ = (s, r = document) => r.querySelector(s);

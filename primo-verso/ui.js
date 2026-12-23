@@ -284,4 +284,4 @@ async function apri(raw, ricorda) {
   render();
   import('../tiro.js?v=2').then(m => { window.TiroBG3 = m; m.impostaSkin(IMP.skin || 'osso'); if (UI.schermo === 'home' && pronta()) render(); }).catch(() => {});
 })();
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});
