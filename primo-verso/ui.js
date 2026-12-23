@@ -113,9 +113,13 @@ function tagScelta(c) {
   if (c.combat) return `<span class="tag k">scontro${c.sorpresa === 'eroi' ? ' · a sorpresa' : c.sorpresa === 'nemici' ? fmt(' · {siete sorpresi|sei sorpreso|sei sorpresa}') : ''}</span>`;
   return c.nota ? `<span class="tag">${esc(c.nota)}</span>` : '';
 }
+function vOrologio(n) {
+  const c = sceltePossibili(n).find(c => c.costo); if (!c) return ''; const k = c.costo[0], O = OROLOGI[k], r = resta(k);
+  return `<div class="orol" role="status"><b>⏳ ${esc(O.n)}</b><span class="pal">${Array.from({length: O.max}, (_, i) => `<i class="${i < r ? 'on' : ''}"></i>`).join('')}</span><span class="muted">${r ? `${r === 1 ? 'resta' : 'restano'} ${r} ${r === 1 ? O.u[0] : O.u[1]}` : esc(O.fine)}</span></div>`;
+}
 function vScena(n) {
   const src = n.img === 'cover' ? IMG.cover : n.img ? IMG.mostro(n.img) : null, mp = n.mappa && MAPPE[n.mappa];
-  const corpo = S.prova ? vProva() : n.fine ? vFine() : `<div class="scelte">${sceltePossibili(n).map((c, i) => `<button class="scelta ${c.combat ? 'fight' : ''}" data-act="scegli" data-i="${i}" ${(c.ok && !c.ok(S)) || UI.busy ? 'disabled' : ''}><span>${esc(fmt(c.t))}</span>${tagScelta(c)}</button>`).join('')}</div>`;
+  const corpo = S.prova ? vProva() : n.fine ? vFine() : `${vOrologio(n)}<div class="scelte">${sceltePossibili(n).map((c, i) => `<button class="scelta ${c.combat ? 'fight' : ''}" data-act="scegli" data-i="${i}" ${!puo(c) || UI.busy ? 'disabled' : ''}><span>${esc(fmt(c.t))}</span><span class="tgs">${senzaTempo(c) ? '<span class="tag k">non c\'è più tempo</span>' : (c.costo ? `<span class="tag">⏳ ${c.costo[1]}</span>` : '') + tagScelta(c)}</span></button>`).join('')}</div>`;
   return `<article class="card scena">${src ? `<div class="ban" style="background-image:url('${src}')"></div>` : mp ? `<div class="ban" style="background-image:url('${mp}');background-position:center"></div>` : '<div class="ban vuoto"></div>'}
 <div class="sc"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2>${esc(n.titolo)}</h2>${mappaB(n.mappa)}</div>${S.esito ? `<div class="esito ${S.esito.ok ? 'ok' : 'ko'}">${S.esito.html}</div>` : ''}<div class="testo">${testoNodo(n)}</div>${corpo}</div></article>`;
 }
@@ -190,6 +194,7 @@ ${S && UI.schermo === 'gioco' && !S.comb && !h.morto ? vCureFuori(h) : ''}${h.ta
 <p><b>Il turno, come nella 3.5.</b> Hai un'azione standard e una di movimento, oppure un'azione di round completo. Le azioni veloci e gratuite sono in cima. Il movimento serve a fintare, ripararti, metterti in posizione o proteggere qualcuno.</p>
 <p><b>Colpi.</b> Si tira contro la CA, o contro la CA di contatto per raggi e tocchi. I critici vanno confermati. Chi non ha ancora agito è indifeso: è il momento dell'attacco furtivo.</p>
 <p><b>Chi non ha corpo.</b> Metà dei colpi passa attraverso, e le armi normali non fanno niente. Usa un'arma magica, un olio, l'acqua santa, la magia o il Tocco dei Senzaeco. Spesso c'è anche un'altra strada: leggi bene le azioni.</p>
+<p><b>Il tempo ⏳.</b> In certi posti le cose da fare sono più del tempo che hai. Ogni scelta con la clessidra consuma un momento, e quello che lasci indietro non torna: qualcuno non lo conoscerai, qualcosa non lo troverai. È voluto.</p>
 <p><b>Fato ✦.</b> Quando un tiro fallisce puoi spendere un punto per ritirarlo.</p>
 <p><b>Semplificazioni.</b> Non ci sono griglia né attacchi di opportunità, le abilità scelte hanno sempre i gradi massimi, gli incantesimi si lanciano dagli slot senza prepararli prima, e una notte di sonno guarisce anche i danni alle caratteristiche. Le classi extra sono versioni snellite.</p>
 <p class="muted" style="font-size:14px">Regole basate sull'SRD 3.5 (Open Game License 1.0a). Avventura originale.</p>`;
@@ -225,7 +230,7 @@ async function onAct(act, d) {
     case 'mappa': UI.modal = {tipo: 'mappa', k: d.k}; render(); break;
     case 'zoom': UI.modal.z = +d.z; render(); break;
     case 'nuova': case 'gruppo': UI.modal = null; UI.schermo = 'gruppo'; render(); window.scrollTo(0, 0); break;
-    case 'continua': { const s = LS.get(K.sal); if (!s) return; S = s; UI.avvisoVisto = S.avviso ? S.avviso.seq : 0; UI.schermo = 'gioco'; UI.pending = null; UI.busy = false; S.prova = null; render(); window.scrollTo(0, 0);
+    case 'continua': { const s = LS.get(K.sal); if (!s) return; S = s; UI.avvisoVisto = S.avviso ? S.avviso.seq : 0; UI.schermo = 'gioco'; UI.pending = null; UI.busy = false; if (S.prova) { const x = sceltePossibili(NODI[S.nodo])[S.prova.i]; if (x) spendi(x, -1); } S.prova = null; render(); window.scrollTo(0, 0);
       if (S.comb && !S.comb.fine) { if (!S.comb.ordine.length) { const k = LS.get(K.cp); if (k) { S = k; render(); } } else if (attore().k === 'n' || !attoreDi(attore()) || attoreDi(attore()).pf <= 0) await inizioTurno(); } break; }
     case 'ng': UI.nGiocatori = +d.n; UI.slots = []; render(); break;
     case 'diff': UI.diff = d.d; render(); break;
@@ -252,7 +257,7 @@ async function onAct(act, d) {
     case 'talLiv': prendiTalento(trovaEroe(d.id), d.k); salva(); render(); break;
     case 'riprova': { if (UI.busy) { toast('Finisci prima il tiro'); return; } const cp = LS.get(K.cp); if (!cp) return; const f = S.fato; S = cp; S.fato = Math.max(1, Math.min(S.fato, f)); if (solo()) S.fato = Math.max(2, S.fato); S.esito = null; UI.avvisoVisto = S.avviso ? S.avviso.seq : 0; UI.modal = null; UI.pending = null; salva(); render(); window.scrollTo(0, 0); break; }
     case 'scegli': await scegli(+d.i); break;
-    case 'annullaProva': S.prova = null; salva(); render(); break;
+    case 'annullaProva': { const x = sceltePossibili(NODI[S.nodo])[S.prova.i]; if (x) spendi(x, -1); } S.prova = null; salva(); render(); break;
     case 'prova': if (!UI.busy) await eseguiProva(d.id); break;
     case 'curaFuori': { if (UI.busy) return; const h = trovaEroe(UI.modal.id), t = trovaEroe(d.id), x = cureFuori(h)[+d.i]; if (!x) return; UI.busy = true; await x.run(t); UI.busy = false; salva(); render(); break; }
     case 'az': { if (UI.busy) return; const h = attoreDi(attore()), a = azioniEroe(h)[+d.i]; if (!a || a.dis) return; if (a.bers === '-') return lanciaAzione(h, +d.i, []);

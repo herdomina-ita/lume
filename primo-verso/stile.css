@@ -197,3 +197,6 @@ section.chat{margin-top:14px;padding:14px 16px}section.chat h3{margin:0 0 8px;fo
 .nem .im img{object-position:50% 25%}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .sc .row>.btn{flex:none;white-space:nowrap}
+.orol{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:18px;padding:10px 14px;max-width:68ch;border:1px solid rgba(240,138,75,.45);border-radius:12px;background:rgba(240,138,75,.08);font-size:15px}
+.orol b{color:var(--ottone)}.orol .pal{display:flex;gap:5px}.orol .pal i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--brace)}.orol .pal i.on{background:var(--brace)}
+.tgs{display:flex;gap:6px;flex-wrap:wrap}.tgs:empty{display:none}

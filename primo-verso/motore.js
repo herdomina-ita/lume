@@ -2,7 +2,7 @@
 /* =========================================================
    IL PRIMO VERSO · motore del gioco (3.5, senza Master)
    ========================================================= */
-const REV = 2;
+const REV = 3;
 const FI = {'Anima Prescelta': 'Anima', 'Cavaliere': 'Cavaliere', 'Esploratore': 'Esploratore', 'Lama Maledetta': 'Lama', 'Mago Guerriero': 'MagoG'};
 const IMG = {classe: c => 'img/c_' + (FI[c] || c) + '.webp', mostro: k => 'img/m_' + k + '.webp', cover: 'img/cover.webp'};
 const $ = (s, r = document) => r.querySelector(s);
@@ -16,7 +16,7 @@ const LS = {
 const K = {sal: 'primoverso.partita', cp: 'primoverso.cp', imp: 'primoverso.imp', ch: 'primoverso.chiave'};
 const IMP = Object.assign({fisici: false, veloce: false, grande: true, tiroAuto: false, trayAuto: false, skin: 'osso'}, LS.get(K.imp) || {});
 const salvaImp = () => LS.set(K.imp, IMP);
-let MOSTRI = {}, INCONTRI = {}, NODI = {}, MAPPE = {}, PARTI = [];   // arrivano dalla storia
+let MOSTRI = {}, INCONTRI = {}, NODI = {}, MAPPE = {}, PARTI = [], OROLOGI = {};   // arrivano dalla storia
 let S = null;
 const UI = {schermo: 'home', modal: null, pending: null, busy: false, crea: null, nGiocatori: 1, diff: 'normale', slots: []};
 const vivi = () => S.eroi.filter(h => !h.morto), inPiedi = () => S.eroi.filter(h => !h.morto && h.pf > 0), nEroi = () => S.eroi.length;
@@ -500,6 +500,11 @@ async function lanciaAzione(h, i, bers) {
    ========================================================= */
 const testoNodo = n => fmt(typeof n.testo === 'function' ? n.testo(S) : n.testo || '');
 const sceltePossibili = n => (typeof n.scelte === 'function' ? n.scelte(S) : n.scelte || []).filter(c => !c.se || c.se(S));
+// il tempo: una scelta con costo: ['orologio', quanto] consuma momenti; finiti quelli, non si può più fare
+const usato = k => (S.tempo && S.tempo[k]) || 0, resta = k => Math.max(0, OROLOGI[k].max - usato(k));
+const senzaTempo = c => !!c.costo && resta(c.costo[0]) < c.costo[1];
+const puo = c => !senzaTempo(c) && (!c.ok || c.ok(S));
+const spendi = (c, v = 1) => { if (c.costo) { S.tempo = S.tempo || {}; S.tempo[c.costo[0]] = Math.max(0, usato(c.costo[0]) + c.costo[1] * v); } };
 async function vai(id) {
   if (typeof id === 'function') id = id(S); const n = NODI[id]; if (!n) { console.error('nodo mancante', id); return; }
   S.nodo = id; S.prova = null; S.visti[id] = (S.visti[id] || 0) + 1;
@@ -510,9 +515,10 @@ async function vai(id) {
   salva(); render(); window.scrollTo(0, 0);
 }
 async function scegli(i) {
-  if (UI.busy) return; const c = sceltePossibili(NODI[S.nodo])[i]; if (!c || (c.ok && !c.ok(S))) return;
+  if (UI.busy) return; const c = sceltePossibili(NODI[S.nodo])[i]; if (!c || !puo(c)) return;
   if (c.act === 'riprova') return onAct('riprova', {});
   if (c.act === 'ricomincia') return onAct('ricomincia', {});
+  spendi(c);
   if (c.fx) c.fx(S);
   if (c.resta) { salva(); render(); return; }
   S.esito = null;
